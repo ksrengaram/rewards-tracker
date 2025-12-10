@@ -1,15 +1,16 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +20,193 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# JWT Configuration
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_HOURS = 24
 
-# Create a router with the /api prefix
+# Security
+security = HTTPBearer()
+
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# Models
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    email: str
+    name: str
+    created_at: str
+
+class AuthResponse(BaseModel):
+    token: str
+    user: User
+
+class CouponCreate(BaseModel):
+    card_name: str
+    description: str
+    expiry_date: str  # ISO format
+    cost: float
+    category: str
+    usage_limits: Optional[str] = None
+    terms: Optional[str] = None
+
+class Coupon(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    user_email: str
+    card_name: str
+    description: str
+    expiry_date: str
+    cost: float
+    category: str
+    usage_limits: Optional[str] = None
+    terms: Optional[str] = None
+    created_at: str
+
+class CouponUpdate(BaseModel):
+    card_name: Optional[str] = None
+    description: Optional[str] = None
+    expiry_date: Optional[str] = None
+    cost: Optional[float] = None
+    category: Optional[str] = None
+    usage_limits: Optional[str] = None
+    terms: Optional[str] = None
+
+# Helper Functions
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_token(email: str) -> str:
+    expiration = datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    payload = {
+        'email': email,
+        'exp': expiration
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> str:
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        email = payload.get('email')
+        if not email:
+            raise HTTPException(status_code=401, detail='Invalid token')
+        return email
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail='Token expired')
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail='Invalid token')
+
+# Auth Routes
+@api_router.post("/auth/register", response_model=AuthResponse)
+async def register(user_data: UserRegister):
+    # Check if user exists
+    existing_user = await db.users.find_one({'email': user_data.email}, {'_id': 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail='Email already registered')
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+    # Create user
+    user_doc = {
+        'email': user_data.email,
+        'password': hash_password(user_data.password),
+        'name': user_data.name,
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    await db.users.insert_one(user_doc)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    # Generate token
+    token = create_token(user_data.email)
+    user = User(email=user_data.email, name=user_data.name, created_at=user_doc['created_at'])
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    return AuthResponse(token=token, user=user)
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login", response_model=AuthResponse)
+async def login(credentials: UserLogin):
+    # Find user
+    user_doc = await db.users.find_one({'email': credentials.email}, {'_id': 0})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail='Invalid credentials')
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Verify password
+    if not verify_password(credentials.password, user_doc['password']):
+        raise HTTPException(status_code=401, detail='Invalid credentials')
     
-    return status_checks
+    # Generate token
+    token = create_token(credentials.email)
+    user = User(email=user_doc['email'], name=user_doc['name'], created_at=user_doc['created_at'])
+    
+    return AuthResponse(token=token, user=user)
 
-# Include the router in the main app
+@api_router.get("/auth/me", response_model=User)
+async def get_me(email: str = Depends(get_current_user)):
+    user_doc = await db.users.find_one({'email': email}, {'_id': 0, 'password': 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail='User not found')
+    return User(**user_doc)
+
+# Coupon Routes
+@api_router.post("/coupons", response_model=Coupon)
+async def create_coupon(coupon_data: CouponCreate, email: str = Depends(get_current_user)):
+    import uuid
+    coupon_doc = {
+        'id': str(uuid.uuid4()),
+        'user_email': email,
+        **coupon_data.model_dump(),
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    await db.coupons.insert_one(coupon_doc)
+    return Coupon(**coupon_doc)
+
+@api_router.get("/coupons", response_model=List[Coupon])
+async def get_coupons(email: str = Depends(get_current_user)):
+    coupons = await db.coupons.find({'user_email': email}, {'_id': 0}).to_list(1000)
+    return [Coupon(**coupon) for coupon in coupons]
+
+@api_router.get("/coupons/{coupon_id}", response_model=Coupon)
+async def get_coupon(coupon_id: str, email: str = Depends(get_current_user)):
+    coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    return Coupon(**coupon)
+
+@api_router.put("/coupons/{coupon_id}", response_model=Coupon)
+async def update_coupon(coupon_id: str, coupon_data: CouponUpdate, email: str = Depends(get_current_user)):
+    # Check if coupon exists and belongs to user
+    existing_coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
+    if not existing_coupon:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    
+    # Update only provided fields
+    update_data = {k: v for k, v in coupon_data.model_dump().items() if v is not None}
+    if update_data:
+        await db.coupons.update_one({'id': coupon_id}, {'$set': update_data})
+    
+    # Fetch updated coupon
+    updated_coupon = await db.coupons.find_one({'id': coupon_id}, {'_id': 0})
+    return Coupon(**updated_coupon)
+
+@api_router.delete("/coupons/{coupon_id}")
+async def delete_coupon(coupon_id: str, email: str = Depends(get_current_user)):
+    result = await db.coupons.delete_one({'id': coupon_id, 'user_email': email})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    return {'message': 'Coupon deleted successfully'}
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +217,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
