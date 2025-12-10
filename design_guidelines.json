@@ -1,0 +1,170 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "Anti-AI Designer",
+    "principles": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is King",
+      "Zoom In",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "project": {
+    "name": "Credit Card Coupon Tracker",
+    "theme": "Financial Zen",
+    "vibe": "Tactile, Crisp, Organized, Premium Ledger",
+    "mode": "Light Mode Default (with Dark Mode support)"
+  },
+  "typography": {
+    "fonts": {
+      "heading": {
+        "family": "Manrope, sans-serif",
+        "url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
+        "usage": "All headings (h1-h6), big stats, dates"
+      },
+      "body": {
+        "family": "Public Sans, sans-serif",
+        "url": "https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600&display=swap",
+        "usage": "Paragraphs, labels, inputs, table data"
+      }
+    },
+    "rules": [
+      "Headings > 32px must use tracking-tight (-0.02em)",
+      "Overlines/Labels must be Uppercase + tracking-widest (0.1em) + text-xs",
+      "Body text should be relaxed leading (1.6)",
+      "Never use Inter for headings"
+    ]
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#1A4D2E",
+        "foreground": "#FFFFFF",
+        "description": "Deep Forest Green - Trust, Growth"
+      },
+      "background": {
+        "light": "#F9F9F7",
+        "dark": "#0F1210",
+        "description": "Paper White / Deep Charcoal"
+      },
+      "surface": {
+        "light": "#FFFFFF",
+        "dark": "#1A1D1B",
+        "description": "Card backgrounds"
+      },
+      "text": {
+        "main": "#1A1A1A",
+        "muted": "#666666",
+        "inverted": "#FFFFFF"
+      },
+      "status": {
+        "urgent": "#C2410C",
+        "soon": "#D97706",
+        "safe": "#4D7C0F",
+        "neutral": "#525252"
+      }
+    },
+    "tailwind_config_extension": {
+      "colors": {
+        "brand": {
+          "50": "#F2F7F4",
+          "100": "#E6EFE9",
+          "500": "#1A4D2E",
+          "900": "#0D2617"
+        },
+        "paper": "#F9F9F7"
+      }
+    }
+  },
+  "layout": {
+    "spacing": {
+      "base": "Use 2x standard spacing. If p-4 is standard, use p-8.",
+      "container_padding": "px-6 md:px-12 lg:px-24",
+      "section_gap": "gap-12 md:gap-24"
+    },
+    "grid_system": {
+      "dashboard": "Bento Grid Mode B (Control Room)",
+      "rules": [
+        "Use grid-cols-1 md:grid-cols-3 lg:grid-cols-4",
+        "Summary cards: col-span-1",
+        "Main Chart/List: col-span-2 or col-span-3",
+        "Visual Filler: col-span-1 (Image or Quote)"
+      ]
+    }
+  },
+  "components": {
+    "cards": {
+      "style": "Stroke-only",
+      "classes": "bg-white border border-border/60 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl",
+      "internal_padding": "p-6 or p-8"
+    },
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground rounded-full px-8 py-3 font-medium hover:bg-primary/90 transition-transform active:scale-95",
+      "secondary": "bg-transparent border border-input hover:bg-accent hover:text-accent-foreground rounded-full px-6 py-2",
+      "ghost": "hover:bg-accent hover:text-accent-foreground rounded-lg"
+    },
+    "inputs": {
+      "style": "Minimalist",
+      "classes": "bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-primary placeholder:text-muted-foreground/50"
+    },
+    "expiry_indicators": {
+      "urgent": "bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "soon": "bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "safe": "bg-green-50 text-green-700 border border-green-200 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
+    }
+  },
+  "assets": {
+    "images": {
+      "hero_abstract": {
+        "url": "https://images.unsplash.com/photo-1758908176211-5bd0932f956a?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Minimalist abstract credit cards",
+        "usage": "Login page background or Dashboard Hero"
+      },
+      "lifestyle_shopping": {
+        "url": "https://images.unsplash.com/photo-1592840015316-0f1747257759?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Luxury shopping bag minimal",
+        "usage": "Coupons category visual or empty state"
+      },
+      "savings_metaphor": {
+        "url": "https://images.unsplash.com/photo-1632090332167-e92dcce8553f?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Modern ceramic container",
+        "usage": "Savings goal section or decorative element"
+      },
+      "card_texture": {
+        "url": "https://images.unsplash.com/photo-1537724326059-2ea20251b9c8?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Black card texture",
+        "usage": "Credit card component background"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px (Thin/Elegant)"
+    }
+  },
+  "universal_guidelines": {
+    "do_not": [
+      "Do NOT use gradients for text.",
+      "Do NOT use 'Inter' for headings.",
+      "Do NOT center everything. Use asymmetry.",
+      "Do NOT use generic red/green for status. Use the specific palette.",
+      "Do NOT use standard 4px rounded corners. Use 12px (rounded-xl) or full pill (rounded-full)."
+    ],
+    "must_do": [
+      "Use 'sonner' for toasts.",
+      "Use 'data-testid' on all interactive elements.",
+      "Ensure all text has sufficient contrast (APCA).",
+      "Add micro-interactions to every button and card hover.",
+      "Use the 'Paper White' background to avoid the sterile clinical look."
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. Install fonts: Manrope and Public Sans via Google Fonts in index.html or CSS.",
+    "2. Update tailwind.config.js with the new color palette and font families.",
+    "3. Create a 'Layout' component that enforces the 'Paper White' background and max-width constraints.",
+    "4. Build the Dashboard using the Bento Grid rules defined above.",
+    "5. Implement the 'Expiry Indicator' component as a reusable badge.",
+    "6. Use the provided image URLs for visual richness in empty states and hero sections."
+  ]
+}
