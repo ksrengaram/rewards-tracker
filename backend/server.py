@@ -101,6 +101,19 @@ class CouponUpdate(BaseModel):
     usage_limits: Optional[str] = None
     terms: Optional[str] = None
 
+class AmexOffer(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_email: str
+    amex_offer_id: str
+    title: str
+    description: str
+    offer_type: str
+    value: float
+    expiration_date: str
+    terms: str
+    synced_at: str
+    card_type: str
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
