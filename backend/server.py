@@ -61,33 +61,39 @@ class AuthResponse(BaseModel):
     token: str
     user: User
 
+class CouponEntryCreate(BaseModel):
+    description: str
+    expiry_date: str
+    amount: float
+
+class CouponEntry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    description: str
+    expiry_date: str
+    amount: float
+    created_at: str
+
 class CouponCreate(BaseModel):
     card_name: str
-    description: str
-    expiry_date: str  # ISO format
-    cost: float
     category: str
     usage_limits: Optional[str] = None
     terms: Optional[str] = None
+    entries: List[CouponEntryCreate] = []
 
 class Coupon(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str
     user_email: str
     card_name: str
-    description: str
-    expiry_date: str
-    cost: float
     category: str
     usage_limits: Optional[str] = None
     terms: Optional[str] = None
+    entries: List[CouponEntry] = []
     created_at: str
 
 class CouponUpdate(BaseModel):
     card_name: Optional[str] = None
-    description: Optional[str] = None
-    expiry_date: Optional[str] = None
-    cost: Optional[float] = None
     category: Optional[str] = None
     usage_limits: Optional[str] = None
     terms: Optional[str] = None
@@ -127,12 +133,10 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 # Auth Routes
 @api_router.post("/auth/register", response_model=AuthResponse)
 async def register(user_data: UserRegister):
-    # Check if user exists
     existing_user = await db.users.find_one({'email': user_data.email}, {'_id': 0})
     if existing_user:
         raise HTTPException(status_code=400, detail='Email already registered')
     
-    # Create user
     user_doc = {
         'email': user_data.email,
         'password': hash_password(user_data.password),
@@ -141,7 +145,6 @@ async def register(user_data: UserRegister):
     }
     await db.users.insert_one(user_doc)
     
-    # Generate token
     token = create_token(user_data.email)
     user = User(email=user_data.email, name=user_data.name, created_at=user_doc['created_at'])
     
@@ -149,16 +152,13 @@ async def register(user_data: UserRegister):
 
 @api_router.post("/auth/login", response_model=AuthResponse)
 async def login(credentials: UserLogin):
-    # Find user
     user_doc = await db.users.find_one({'email': credentials.email}, {'_id': 0})
     if not user_doc:
         raise HTTPException(status_code=401, detail='Invalid credentials')
     
-    # Verify password
     if not verify_password(credentials.password, user_doc['password']):
         raise HTTPException(status_code=401, detail='Invalid credentials')
     
-    # Generate token
     token = create_token(credentials.email)
     user = User(email=user_doc['email'], name=user_doc['name'], created_at=user_doc['created_at'])
     
@@ -173,18 +173,13 @@ async def get_me(email: str = Depends(get_current_user)):
 
 @api_router.post("/auth/forgot-password")
 async def forgot_password(request: ForgotPasswordRequest):
-    """Send password reset email"""
-    # Check if user exists
     user_doc = await db.users.find_one({'email': request.email}, {'_id': 0})
     if not user_doc:
-        # Don't reveal if email exists for security
         return {'message': 'If the email exists, a reset link will be sent'}
     
-    # Generate reset token
     reset_token = generate_reset_token()
     expiration = datetime.now(timezone.utc) + timedelta(hours=1)
     
-    # Store token in database
     await db.password_resets.insert_one({
         'email': request.email,
         'token': reset_token,
@@ -192,15 +187,12 @@ async def forgot_password(request: ForgotPasswordRequest):
         'used': False
     })
     
-    # Send email
     email_service.send_password_reset_email(request.email, reset_token, user_doc['name'])
     
     return {'message': 'If the email exists, a reset link will be sent'}
 
 @api_router.post("/auth/reset-password")
 async def reset_password(request: ResetPasswordRequest):
-    """Reset password using token"""
-    # Find reset token
     reset_doc = await db.password_resets.find_one({
         'token': request.token,
         'used': False
@@ -209,19 +201,16 @@ async def reset_password(request: ResetPasswordRequest):
     if not reset_doc:
         raise HTTPException(status_code=400, detail='Invalid or expired reset token')
     
-    # Check if token is expired
     expiration = datetime.fromisoformat(reset_doc['expires_at'])
     if datetime.now(timezone.utc) > expiration:
         raise HTTPException(status_code=400, detail='Reset token has expired')
     
-    # Update password
     new_password_hash = hash_password(request.new_password)
     await db.users.update_one(
         {'email': reset_doc['email']},
         {'$set': {'password': new_password_hash}}
     )
     
-    # Mark token as used
     await db.password_resets.update_one(
         {'token': request.token},
         {'$set': {'used': True}}
@@ -233,10 +222,25 @@ async def reset_password(request: ResetPasswordRequest):
 @api_router.post("/coupons", response_model=Coupon)
 async def create_coupon(coupon_data: CouponCreate, email: str = Depends(get_current_user)):
     import uuid
+    
+    # Create entries with unique IDs
+    entries_with_ids = [
+        {
+            'id': str(uuid.uuid4()),
+            **entry.model_dump(),
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+        for entry in coupon_data.entries
+    ]
+    
     coupon_doc = {
         'id': str(uuid.uuid4()),
         'user_email': email,
-        **coupon_data.model_dump(),
+        'card_name': coupon_data.card_name,
+        'category': coupon_data.category,
+        'usage_limits': coupon_data.usage_limits,
+        'terms': coupon_data.terms,
+        'entries': entries_with_ids,
         'created_at': datetime.now(timezone.utc).isoformat()
     }
     await db.coupons.insert_one(coupon_doc)
@@ -256,17 +260,14 @@ async def get_coupon(coupon_id: str, email: str = Depends(get_current_user)):
 
 @api_router.put("/coupons/{coupon_id}", response_model=Coupon)
 async def update_coupon(coupon_id: str, coupon_data: CouponUpdate, email: str = Depends(get_current_user)):
-    # Check if coupon exists and belongs to user
     existing_coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
     if not existing_coupon:
         raise HTTPException(status_code=404, detail='Coupon not found')
     
-    # Update only provided fields
     update_data = {k: v for k, v in coupon_data.model_dump().items() if v is not None}
     if update_data:
         await db.coupons.update_one({'id': coupon_id}, {'$set': update_data})
     
-    # Fetch updated coupon
     updated_coupon = await db.coupons.find_one({'id': coupon_id}, {'_id': 0})
     return Coupon(**updated_coupon)
 
@@ -276,6 +277,69 @@ async def delete_coupon(coupon_id: str, email: str = Depends(get_current_user)):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail='Coupon not found')
     return {'message': 'Coupon deleted successfully'}
+
+# Coupon Entry Routes
+@api_router.post("/coupons/{coupon_id}/entries", response_model=CouponEntry)
+async def add_coupon_entry(coupon_id: str, entry_data: CouponEntryCreate, email: str = Depends(get_current_user)):
+    import uuid
+    
+    coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    
+    new_entry = {
+        'id': str(uuid.uuid4()),
+        **entry_data.model_dump(),
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.coupons.update_one(
+        {'id': coupon_id},
+        {'$push': {'entries': new_entry}}
+    )
+    
+    return CouponEntry(**new_entry)
+
+@api_router.put("/coupons/{coupon_id}/entries/{entry_id}", response_model=CouponEntry)
+async def update_coupon_entry(coupon_id: str, entry_id: str, entry_data: CouponEntryCreate, email: str = Depends(get_current_user)):
+    coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    
+    # Update the specific entry
+    result = await db.coupons.update_one(
+        {'id': coupon_id, 'entries.id': entry_id},
+        {'$set': {
+            'entries.$.description': entry_data.description,
+            'entries.$.expiry_date': entry_data.expiry_date,
+            'entries.$.amount': entry_data.amount
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail='Entry not found')
+    
+    # Fetch updated coupon and find the entry
+    updated_coupon = await db.coupons.find_one({'id': coupon_id}, {'_id': 0})
+    updated_entry = next((e for e in updated_coupon['entries'] if e['id'] == entry_id), None)
+    
+    return CouponEntry(**updated_entry)
+
+@api_router.delete("/coupons/{coupon_id}/entries/{entry_id}")
+async def delete_coupon_entry(coupon_id: str, entry_id: str, email: str = Depends(get_current_user)):
+    coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    
+    result = await db.coupons.update_one(
+        {'id': coupon_id},
+        {'$pull': {'entries': {'id': entry_id}}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail='Entry not found')
+    
+    return {'message': 'Entry deleted successfully'}
 
 # Include router
 app.include_router(api_router)
