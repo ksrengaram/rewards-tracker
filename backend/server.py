@@ -553,13 +553,13 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup_event():
-    \"\"\"Start background scheduler on app startup\"\"\"
+    """Start background scheduler on app startup"""
     start_scheduler()
-    logger.info(\"Application started with scheduler\")
+    logger.info("Application started with scheduler")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    \"\"\"Cleanup on app shutdown\"\"\"
+    """Cleanup on app shutdown"""
     stop_scheduler()
     client.close()
-    logger.info(\"Application shutdown complete\")
+    logger.info("Application shutdown complete")
