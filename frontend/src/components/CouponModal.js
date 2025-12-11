@@ -8,9 +8,6 @@ import { Textarea } from './ui/textarea';
 const CouponModal = ({ coupon, onClose, onSave }) => {
   const [formData, setFormData] = useState({
     card_name: '',
-    description: '',
-    expiry_date: '',
-    cost: '',
     category: '',
     usage_limits: '',
     terms: ''
@@ -20,9 +17,6 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
     if (coupon) {
       setFormData({
         card_name: coupon.card_name,
-        description: coupon.description,
-        expiry_date: coupon.expiry_date.split('T')[0],
-        cost: coupon.cost.toString(),
         category: coupon.category,
         usage_limits: coupon.usage_limits || '',
         terms: coupon.terms || ''
@@ -32,11 +26,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave({
-      ...formData,
-      cost: parseFloat(formData.cost),
-      expiry_date: new Date(formData.expiry_date).toISOString()
-    });
+    onSave(formData);
   };
 
   return (
@@ -45,7 +35,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-border/60 px-8 py-6 flex items-center justify-between">
           <h2 className="text-2xl font-heading font-bold tracking-tight">
-            {coupon ? 'Edit Coupon' : 'Add New Coupon'}
+            {coupon ? 'Edit Card' : 'Add New Card'}
           </h2>
           <button
             onClick={onClose}
@@ -69,7 +59,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
                 onChange={(e) => setFormData({ ...formData, card_name: e.target.value })}
                 required
                 className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
-                placeholder="e.g., Chase Sapphire"
+                placeholder="e.g., Chase Sapphire Reserve"
                 data-testid="modal-card-name-input"
               />
             </div>
@@ -86,55 +76,6 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
                 className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
                 placeholder="e.g., Travel, Cashback"
                 data-testid="modal-category-input"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description" className="text-xs uppercase tracking-widest text-muted-foreground">
-              Description *
-            </Label>
-            <Textarea
-              id="description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              required
-              className="min-h-[80px] bg-white border border-border/60 rounded-xl"
-              placeholder="Describe your coupon..."
-              data-testid="modal-description-input"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="expiry_date" className="text-xs uppercase tracking-widest text-muted-foreground">
-                Expiry Date *
-              </Label>
-              <Input
-                id="expiry_date"
-                type="date"
-                value={formData.expiry_date}
-                onChange={(e) => setFormData({ ...formData, expiry_date: e.target.value })}
-                required
-                className="bg-white border border-border/60 rounded-xl"
-                data-testid="modal-expiry-date-input"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="cost" className="text-xs uppercase tracking-widest text-muted-foreground">
-                Value ($) *
-              </Label>
-              <Input
-                id="cost"
-                type="number"
-                step="0.01"
-                value={formData.cost}
-                onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
-                required
-                className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
-                placeholder="0.00"
-                data-testid="modal-cost-input"
               />
             </div>
           </div>
@@ -167,6 +108,14 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
             />
           </div>
 
+          {!coupon && (
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm text-blue-800">
+                <strong>Note:</strong> After creating the card, you can add multiple entries with different amounts and expiry dates by clicking "Add New Entry".
+              </p>
+            </div>
+          )}
+
           {/* Actions */}
           <div className="flex gap-3 pt-4">
             <Button
@@ -183,7 +132,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
               className="flex-1 bg-brand-500 text-white rounded-full hover:bg-brand-900 transition-all duration-300 active:scale-95"
               data-testid="modal-save-button"
             >
-              {coupon ? 'Update Coupon' : 'Add Coupon'}
+              {coupon ? 'Update Card' : 'Create Card'}
             </Button>
           </div>
         </form>

@@ -1,8 +1,11 @@
-import { Calendar, DollarSign, Tag, Edit, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Calendar, DollarSign, Tag, Edit, Trash2, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from './ui/button';
 import { format } from 'date-fns';
 
-const CouponCard = ({ coupon, onEdit, onDelete }) => {
+const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDeleteEntry }) => {
+  const [expanded, setExpanded] = useState(false);
+
   const getExpiryStatus = (expiryDate) => {
     const now = new Date();
     const expiry = new Date(expiryDate);
@@ -14,8 +17,6 @@ const CouponCard = ({ coupon, onEdit, onDelete }) => {
     return { status: 'safe', label: 'Active', days: daysUntilExpiry };
   };
 
-  const expiryInfo = getExpiryStatus(coupon.expiry_date);
-
   const statusStyles = {
     urgent: 'bg-red-50 text-red-700 border-red-200',
     soon: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -23,79 +24,183 @@ const CouponCard = ({ coupon, onEdit, onDelete }) => {
     expired: 'bg-gray-50 text-gray-700 border-gray-200'
   };
 
+  // Get the most urgent entry status
+  const getMostUrgentStatus = () => {
+    if (!coupon.entries || coupon.entries.length === 0) return null;
+    
+    const statuses = coupon.entries.map(entry => getExpiryStatus(entry.expiry_date));
+    if (statuses.some(s => s.status === 'expired')) return getExpiryStatus(coupon.entries[0].expiry_date);
+    if (statuses.some(s => s.status === 'urgent')) return statuses.find(s => s.status === 'urgent');
+    if (statuses.some(s => s.status === 'soon')) return statuses.find(s => s.status === 'soon');
+    return statuses[0];
+  };
+
+  const totalAmount = coupon.entries?.reduce((sum, entry) => sum + entry.amount, 0) || 0;
+  const mostUrgent = getMostUrgentStatus();
+
   return (
     <div
-      className="bg-white border border-border/60 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl p-6 group"
+      className="bg-white border border-border/60 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden group"
       data-testid={`coupon-card-${coupon.id}`}
     >
       {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex-1">
-          <h3 className="text-lg font-heading font-semibold tracking-tight text-foreground mb-1">
-            {coupon.card_name}
-          </h3>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Tag className="w-3 h-3" strokeWidth={1.5} />
-            <span>{coupon.category}</span>
+      <div className="p-6">
+        <div className="flex items-start justify-between mb-4">
+          <div className="flex-1">
+            <h3 className="text-lg font-heading font-semibold tracking-tight text-foreground mb-1">
+              {coupon.card_name}
+            </h3>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Tag className="w-3 h-3" strokeWidth={1.5} />
+              <span>{coupon.category}</span>
+            </div>
+          </div>
+          {mostUrgent && (
+            <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${statusStyles[mostUrgent.status]}`}>
+              {mostUrgent.label}
+            </div>
+          )}
+        </div>
+
+        {/* Summary */}
+        <div className="flex items-center gap-4 mb-4">
+          <div className="flex items-center gap-2">
+            <DollarSign className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+            <span className="text-foreground font-bold text-lg">${totalAmount.toFixed(2)}</span>
+            <span className="text-sm text-muted-foreground">total</span>
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {coupon.entries?.length || 0} {coupon.entries?.length === 1 ? 'entry' : 'entries'}
           </div>
         </div>
-        <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${statusStyles[expiryInfo.status]}`}>
-          {expiryInfo.label}
-        </div>
+
+        {/* Usage Limits */}
+        {coupon.usage_limits && (
+          <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Usage Limits</div>
+            <div className="text-sm text-foreground">{coupon.usage_limits}</div>
+          </div>
+        )}
+
+        {/* Expand/Collapse Button */}
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors"
+          data-testid={`expand-coupon-${coupon.id}`}
+        >
+          <span className="text-sm font-medium text-foreground">
+            {expanded ? 'Hide' : 'View'} All Entries
+          </span>
+          {expanded ? (
+            <ChevronUp className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+          )}
+        </button>
       </div>
 
-      {/* Description */}
-      <p className="text-sm text-muted-foreground font-body mb-4 line-clamp-2">
-        {coupon.description}
-      </p>
-
-      {/* Details */}
-      <div className="space-y-2 mb-4">
-        <div className="flex items-center gap-2 text-sm">
-          <Calendar className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-          <span className="text-foreground font-medium">
-            {format(new Date(coupon.expiry_date), 'MMM dd, yyyy')}
-          </span>
-          <span className="text-muted-foreground">
-            ({expiryInfo.days} {expiryInfo.days === 1 ? 'day' : 'days'} {expiryInfo.status === 'expired' ? 'ago' : 'left'})
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <DollarSign className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-          <span className="text-foreground font-bold text-lg">${coupon.cost.toFixed(2)}</span>
-        </div>
-      </div>
-
-      {/* Usage Limits */}
-      {coupon.usage_limits && (
-        <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-          <div className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Usage Limits</div>
-          <div className="text-sm text-foreground">{coupon.usage_limits}</div>
+      {/* Expanded Entries */}
+      {expanded && (
+        <div className="border-t border-border/60 bg-gray-50/50">
+          <div className="p-6 space-y-3">
+            {coupon.entries && coupon.entries.length > 0 ? (
+              coupon.entries.map((entry) => {
+                const entryStatus = getExpiryStatus(entry.expiry_date);
+                return (
+                  <div
+                    key={entry.id}
+                    className="bg-white p-4 rounded-lg border border-border/60 hover:shadow-sm transition-all"
+                    data-testid={`coupon-entry-${entry.id}`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-foreground mb-1">{entry.description}</p>
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          <div className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3" strokeWidth={1.5} />
+                            <span>{format(new Date(entry.expiry_date), 'MMM dd, yyyy')}</span>
+                          </div>
+                          <span>
+                            ({entryStatus.days} {entryStatus.days === 1 ? 'day' : 'days'} {entryStatus.status === 'expired' ? 'ago' : 'left'})
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-bold text-foreground">${entry.amount.toFixed(2)}</span>
+                        <div className={`px-2 py-1 rounded-full text-xs font-bold uppercase border ${statusStyles[entryStatus.status]}`}>
+                          {entryStatus.label}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button
+                        onClick={() => onEditEntry(coupon, entry)}
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 rounded-lg text-xs"
+                        data-testid={`edit-entry-${entry.id}`}
+                      >
+                        <Edit className="w-3 h-3 mr-1" strokeWidth={1.5} />
+                        Edit
+                      </Button>
+                      <Button
+                        onClick={() => onDeleteEntry(coupon.id, entry.id)}
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 rounded-lg text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                        data-testid={`delete-entry-${entry.id}`}
+                      >
+                        <Trash2 className="w-3 h-3 mr-1" strokeWidth={1.5} />
+                        Delete
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="text-center py-6 text-muted-foreground text-sm">
+                No entries yet. Add your first entry below.
+              </div>
+            )}
+            
+            {/* Add Entry Button */}
+            <Button
+              onClick={() => onAddEntry(coupon)}
+              variant="outline"
+              className="w-full rounded-lg border-dashed border-2 hover:bg-brand-50 hover:border-brand-500"
+              data-testid={`add-entry-${coupon.id}`}
+            >
+              <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
+              Add New Entry
+            </Button>
+          </div>
         </div>
       )}
 
-      {/* Actions */}
-      <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        <Button
-          onClick={() => onEdit(coupon)}
-          variant="outline"
-          size="sm"
-          className="flex-1 rounded-lg"
-          data-testid={`edit-coupon-${coupon.id}`}
-        >
-          <Edit className="w-4 h-4 mr-2" strokeWidth={1.5} />
-          Edit
-        </Button>
-        <Button
-          onClick={() => onDelete(coupon.id)}
-          variant="outline"
-          size="sm"
-          className="flex-1 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700"
-          data-testid={`delete-coupon-${coupon.id}`}
-        >
-          <Trash2 className="w-4 h-4 mr-2" strokeWidth={1.5} />
-          Delete
-        </Button>
+      {/* Card Actions */}
+      <div className="p-6 pt-0">
+        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <Button
+            onClick={() => onEdit(coupon)}
+            variant="outline"
+            size="sm"
+            className="flex-1 rounded-lg"
+            data-testid={`edit-coupon-${coupon.id}`}
+          >
+            <Edit className="w-4 h-4 mr-2" strokeWidth={1.5} />
+            Edit Card
+          </Button>
+          <Button
+            onClick={() => onDelete(coupon.id)}
+            variant="outline"
+            size="sm"
+            className="flex-1 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700"
+            data-testid={`delete-coupon-${coupon.id}`}
+          >
+            <Trash2 className="w-4 h-4 mr-2" strokeWidth={1.5} />
+            Delete Card
+          </Button>
+        </div>
       </div>
     </div>
   );
