@@ -11,6 +11,8 @@ from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 import bcrypt
 import jwt
+import secrets
+from email_service import email_service
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -41,6 +43,13 @@ class UserRegister(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
 
 class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -97,6 +106,10 @@ def create_token(email: str) -> str:
         'exp': expiration
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def generate_reset_token() -> str:
+    """Generate a secure random token for password reset"""
+    return secrets.token_urlsafe(32)
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> str:
     try:
@@ -157,6 +170,64 @@ async def get_me(email: str = Depends(get_current_user)):
     if not user_doc:
         raise HTTPException(status_code=404, detail='User not found')
     return User(**user_doc)
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(request: ForgotPasswordRequest):
+    """Send password reset email"""
+    # Check if user exists
+    user_doc = await db.users.find_one({'email': request.email}, {'_id': 0})
+    if not user_doc:
+        # Don't reveal if email exists for security
+        return {'message': 'If the email exists, a reset link will be sent'}
+    
+    # Generate reset token
+    reset_token = generate_reset_token()
+    expiration = datetime.now(timezone.utc) + timedelta(hours=1)
+    
+    # Store token in database
+    await db.password_resets.insert_one({
+        'email': request.email,
+        'token': reset_token,
+        'expires_at': expiration.isoformat(),
+        'used': False
+    })
+    
+    # Send email
+    email_service.send_password_reset_email(request.email, reset_token, user_doc['name'])
+    
+    return {'message': 'If the email exists, a reset link will be sent'}
+
+@api_router.post("/auth/reset-password")
+async def reset_password(request: ResetPasswordRequest):
+    """Reset password using token"""
+    # Find reset token
+    reset_doc = await db.password_resets.find_one({
+        'token': request.token,
+        'used': False
+    }, {'_id': 0})
+    
+    if not reset_doc:
+        raise HTTPException(status_code=400, detail='Invalid or expired reset token')
+    
+    # Check if token is expired
+    expiration = datetime.fromisoformat(reset_doc['expires_at'])
+    if datetime.now(timezone.utc) > expiration:
+        raise HTTPException(status_code=400, detail='Reset token has expired')
+    
+    # Update password
+    new_password_hash = hash_password(request.new_password)
+    await db.users.update_one(
+        {'email': reset_doc['email']},
+        {'$set': {'password': new_password_hash}}
+    )
+    
+    # Mark token as used
+    await db.password_resets.update_one(
+        {'token': request.token},
+        {'$set': {'used': True}}
+    )
+    
+    return {'message': 'Password reset successfully'}
 
 # Coupon Routes
 @api_router.post("/coupons", response_model=Coupon)
