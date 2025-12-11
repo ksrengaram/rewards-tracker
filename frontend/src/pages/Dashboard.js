@@ -206,14 +206,66 @@ const Dashboard = ({ user, onLogout }) => {
     }
   };
 
+  const checkAmexStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/amex/status`);
+      setAmexConnected(response.data.connected);
+    } catch (error) {
+      console.error('Failed to check Amex status');
+    }
+  };
+
+  const fetchAmexOffers = async () => {
+    try {
+      const response = await axios.get(`${API}/amex/offers`);
+      setAmexOffers(response.data);
+    } catch (error) {
+      console.error('Failed to fetch Amex offers');
+    }
+  };
+
+  const handleConnectAmex = async () => {
+    try {
+      const response = await axios.get(`${API}/amex/connect`);
+      window.location.href = response.data.authorization_url;
+    } catch (error) {
+      toast.error('Failed to connect Amex account');
+    }
+  };
+
+  const handleSyncAmex = async () => {
+    setAmexSyncing(true);
+    try {
+      await axios.post(`${API}/amex/sync`);
+      await fetchAmexOffers();
+      toast.success('Amex offers synced successfully');
+    } catch (error) {
+      toast.error('Failed to sync Amex offers');
+    } finally {
+      setAmexSyncing(false);
+    }
+  };
+
+  const handleDisconnectAmex = async () => {
+    try {
+      await axios.post(`${API}/amex/disconnect`);
+      setAmexConnected(false);
+      setAmexOffers([]);
+      toast.success('Amex account disconnected');
+    } catch (error) {
+      toast.error('Failed to disconnect Amex account');
+    }
+  };
+
   // Calculate stats from all entries across all coupons
   const allEntries = coupons.flatMap((c) => c.entries || []);
+  const amexValue = amexOffers.reduce((sum, o) => sum + o.value, 0);
   const stats = {
-    total: allEntries.length,
+    total: allEntries.length + amexOffers.length,
     urgent: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'urgent').length,
     soon: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'soon').length,
     safe: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'safe').length,
-    totalValue: allEntries.reduce((sum, e) => sum + e.amount, 0)
+    totalValue: allEntries.reduce((sum, e) => sum + e.amount, 0) + amexValue
   };
 
   return (
