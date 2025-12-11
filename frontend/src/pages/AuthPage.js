@@ -132,6 +132,19 @@ const AuthPage = ({ onLogin }) => {
             </Button>
           </form>
 
+          {isLogin && (
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={() => window.location.href = '/forgot-password'}
+                className="text-sm text-muted-foreground hover:text-brand-500 transition-colors"
+                data-testid="forgot-password-link"
+              >
+                Forgot your password?
+              </button>
+            </div>
+          )}
+
           <div className="mt-6 text-center">
             <button
               type="button"
