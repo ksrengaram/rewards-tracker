@@ -29,6 +29,8 @@ const Dashboard = ({ user, onLogout }) => {
 
   useEffect(() => {
     fetchCoupons();
+    checkAmexStatus();
+    fetchAmexOffers();
   }, []);
 
   useEffect(() => {
