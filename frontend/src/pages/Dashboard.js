@@ -23,6 +23,9 @@ const Dashboard = ({ user, onLogout }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('expiry');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [amexOffers, setAmexOffers] = useState([]);
+  const [amexConnected, setAmexConnected] = useState(false);
+  const [amexSyncing, setAmexSyncing] = useState(false);
 
   useEffect(() => {
     fetchCoupons();
