@@ -14,8 +14,11 @@ const Dashboard = ({ user, onLogout }) => {
   const [coupons, setCoupons] = useState([]);
   const [filteredCoupons, setFilteredCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [showCouponModal, setShowCouponModal] = useState(false);
+  const [showEntryModal, setShowEntryModal] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState(null);
+  const [editingEntry, setEditingEntry] = useState(null);
+  const [currentCoupon, setCurrentCoupon] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('expiry');
   const [filterStatus, setFilterStatus] = useState('all');
