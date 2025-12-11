@@ -61,22 +61,30 @@ const Dashboard = ({ user, onLogout }) => {
       filtered = filtered.filter(
         (coupon) =>
           coupon.card_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          coupon.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          coupon.category.toLowerCase().includes(searchQuery.toLowerCase())
+          coupon.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          coupon.entries?.some(entry => 
+            entry.description.toLowerCase().includes(searchQuery.toLowerCase())
+          )
       );
     }
 
-    // Status filter
+    // Status filter - check if any entry matches the status
     if (filterStatus !== 'all') {
-      filtered = filtered.filter((coupon) => getExpiryStatus(coupon.expiry_date) === filterStatus);
+      filtered = filtered.filter((coupon) => 
+        coupon.entries?.some(entry => getExpiryStatus(entry.expiry_date) === filterStatus)
+      );
     }
 
-    // Sort
+    // Sort by earliest expiry date or highest total amount
     filtered.sort((a, b) => {
       if (sortBy === 'expiry') {
-        return new Date(a.expiry_date) - new Date(b.expiry_date);
-      } else if (sortBy === 'cost') {
-        return b.cost - a.cost;
+        const aEarliest = a.entries?.length ? Math.min(...a.entries.map(e => new Date(e.expiry_date))) : Infinity;
+        const bEarliest = b.entries?.length ? Math.min(...b.entries.map(e => new Date(e.expiry_date))) : Infinity;
+        return aEarliest - bEarliest;
+      } else if (sortBy === 'amount') {
+        const aTotal = a.entries?.reduce((sum, e) => sum + e.amount, 0) || 0;
+        const bTotal = b.entries?.reduce((sum, e) => sum + e.amount, 0) || 0;
+        return bTotal - aTotal;
       } else if (sortBy === 'name') {
         return a.card_name.localeCompare(b.card_name);
       }
@@ -88,21 +96,21 @@ const Dashboard = ({ user, onLogout }) => {
 
   const handleAddCoupon = () => {
     setEditingCoupon(null);
-    setShowModal(true);
+    setShowCouponModal(true);
   };
 
   const handleEditCoupon = (coupon) => {
     setEditingCoupon(coupon);
-    setShowModal(true);
+    setShowCouponModal(true);
   };
 
   const handleDeleteCoupon = async (couponId) => {
     try {
       await axios.delete(`${API}/coupons/${couponId}`);
       setCoupons(coupons.filter((c) => c.id !== couponId));
-      toast.success('Coupon deleted successfully');
+      toast.success('Card deleted successfully');
     } catch (error) {
-      toast.error('Failed to delete coupon');
+      toast.error('Failed to delete card');
     }
   };
 
@@ -111,24 +119,95 @@ const Dashboard = ({ user, onLogout }) => {
       if (editingCoupon) {
         const response = await axios.put(`${API}/coupons/${editingCoupon.id}`, couponData);
         setCoupons(coupons.map((c) => (c.id === editingCoupon.id ? response.data : c)));
-        toast.success('Coupon updated successfully');
+        toast.success('Card updated successfully');
       } else {
-        const response = await axios.post(`${API}/coupons`, couponData);
+        const response = await axios.post(`${API}/coupons`, {
+          ...couponData,
+          entries: []
+        });
         setCoupons([...coupons, response.data]);
-        toast.success('Coupon added successfully');
+        toast.success('Card created successfully! Now add entries.');
       }
-      setShowModal(false);
+      setShowCouponModal(false);
     } catch (error) {
-      toast.error('Failed to save coupon');
+      toast.error('Failed to save card');
     }
   };
 
+  const handleAddEntry = (coupon) => {
+    setCurrentCoupon(coupon);
+    setEditingEntry(null);
+    setShowEntryModal(true);
+  };
+
+  const handleEditEntry = (coupon, entry) => {
+    setCurrentCoupon(coupon);
+    setEditingEntry(entry);
+    setShowEntryModal(true);
+  };
+
+  const handleDeleteEntry = async (couponId, entryId) => {
+    try {
+      await axios.delete(`${API}/coupons/${couponId}/entries/${entryId}`);
+      setCoupons(coupons.map((c) => {
+        if (c.id === couponId) {
+          return {
+            ...c,
+            entries: c.entries.filter((e) => e.id !== entryId)
+          };
+        }
+        return c;
+      }));
+      toast.success('Entry deleted successfully');
+    } catch (error) {
+      toast.error('Failed to delete entry');
+    }
+  };
+
+  const handleSaveEntry = async (entryData) => {
+    try {
+      if (editingEntry) {
+        const response = await axios.put(
+          `${API}/coupons/${currentCoupon.id}/entries/${editingEntry.id}`,
+          entryData
+        );
+        setCoupons(coupons.map((c) => {
+          if (c.id === currentCoupon.id) {
+            return {
+              ...c,
+              entries: c.entries.map((e) => (e.id === editingEntry.id ? response.data : e))
+            };
+          }
+          return c;
+        }));
+        toast.success('Entry updated successfully');
+      } else {
+        const response = await axios.post(`${API}/coupons/${currentCoupon.id}/entries`, entryData);
+        setCoupons(coupons.map((c) => {
+          if (c.id === currentCoupon.id) {
+            return {
+              ...c,
+              entries: [...(c.entries || []), response.data]
+            };
+          }
+          return c;
+        }));
+        toast.success('Entry added successfully');
+      }
+      setShowEntryModal(false);
+    } catch (error) {
+      toast.error('Failed to save entry');
+    }
+  };
+
+  // Calculate stats from all entries across all coupons
+  const allEntries = coupons.flatMap((c) => c.entries || []);
   const stats = {
-    total: coupons.length,
-    urgent: coupons.filter((c) => getExpiryStatus(c.expiry_date) === 'urgent').length,
-    soon: coupons.filter((c) => getExpiryStatus(c.expiry_date) === 'soon').length,
-    safe: coupons.filter((c) => getExpiryStatus(c.expiry_date) === 'safe').length,
-    totalValue: coupons.reduce((sum, c) => sum + c.cost, 0)
+    total: allEntries.length,
+    urgent: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'urgent').length,
+    soon: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'soon').length,
+    safe: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'safe').length,
+    totalValue: allEntries.reduce((sum, e) => sum + e.amount, 0)
   };
 
   return (
@@ -158,7 +237,7 @@ const Dashboard = ({ user, onLogout }) => {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           <div className="bg-white border border-border/60 shadow-sm rounded-xl p-6">
-            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Total</div>
+            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Total Entries</div>
             <div className="text-3xl font-heading font-bold tracking-tight">{stats.total}</div>
           </div>
           <div className="bg-red-50 border border-red-200 rounded-xl p-6">
@@ -186,7 +265,7 @@ const Dashboard = ({ user, onLogout }) => {
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
             <Input
-              placeholder="Search coupons..."
+              placeholder="Search cards or entries..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 bg-white border border-border/60 rounded-xl"
@@ -212,7 +291,7 @@ const Dashboard = ({ user, onLogout }) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="expiry">Sort by Expiry</SelectItem>
-              <SelectItem value="cost">Sort by Cost</SelectItem>
+              <SelectItem value="amount">Sort by Amount</SelectItem>
               <SelectItem value="name">Sort by Name</SelectItem>
             </SelectContent>
           </Select>
@@ -222,7 +301,7 @@ const Dashboard = ({ user, onLogout }) => {
             data-testid="add-coupon-button"
           >
             <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
-            Add Coupon
+            Add Card
           </Button>
         </div>
 
@@ -238,13 +317,13 @@ const Dashboard = ({ user, onLogout }) => {
                 className="w-64 h-64 object-cover rounded-xl mx-auto opacity-50"
               />
             </div>
-            <p className="text-muted-foreground mb-4">No coupons found</p>
+            <p className="text-muted-foreground mb-4">No coupon cards found</p>
             <Button
               onClick={handleAddCoupon}
               className="bg-brand-500 text-white rounded-full px-8 py-3 font-medium hover:bg-brand-900 transition-all duration-300"
             >
               <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
-              Add Your First Coupon
+              Add Your First Card
             </Button>
           </div>
         ) : (
@@ -255,18 +334,30 @@ const Dashboard = ({ user, onLogout }) => {
                 coupon={coupon}
                 onEdit={handleEditCoupon}
                 onDelete={handleDeleteCoupon}
+                onAddEntry={handleAddEntry}
+                onEditEntry={handleEditEntry}
+                onDeleteEntry={handleDeleteEntry}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Modal */}
-      {showModal && (
+      {/* Modals */}
+      {showCouponModal && (
         <CouponModal
           coupon={editingCoupon}
-          onClose={() => setShowModal(false)}
+          onClose={() => setShowCouponModal(false)}
           onSave={handleSaveCoupon}
+        />
+      )}
+
+      {showEntryModal && (
+        <EntryModal
+          coupon={currentCoupon}
+          entry={editingEntry}
+          onClose={() => setShowEntryModal(false)}
+          onSave={handleSaveEntry}
         />
       )}
     </div>
