@@ -6,6 +6,7 @@ import { LogOut, Plus, Search, Filter } from 'lucide-react';
 import { toast } from 'sonner';
 import CouponCard from '../components/CouponCard';
 import CouponModal from '../components/CouponModal';
+import EntryModal from '../components/EntryModal';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 
