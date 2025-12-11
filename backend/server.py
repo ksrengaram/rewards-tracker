@@ -234,6 +234,183 @@ async def reset_password(request: ResetPasswordRequest):
     
     return {'message': 'Password reset successfully'}
 
+# Amex OAuth Routes
+@api_router.get("/amex/connect")
+async def connect_amex(email: str = Depends(get_current_user)):
+    """Initiate Amex OAuth flow"""
+    state = secrets.token_urlsafe(32)
+    
+    # Store state for verification
+    await db.oauth_states.insert_one({
+        'state': state,
+        'user_email': email,
+        'created_at': datetime.now(timezone.utc).isoformat(),
+        'expires_at': (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat()
+    })
+    
+    auth_url = amex_service.get_authorization_url(state)
+    return {'authorization_url': auth_url}
+
+@api_router.get("/amex/callback")
+async def amex_callback(code: str = Query(...), state: str = Query(...)):
+    """Handle Amex OAuth callback"""
+    # Verify state
+    state_doc = await db.oauth_states.find_one({'state': state}, {'_id': 0})
+    if not state_doc:
+        raise HTTPException(status_code=400, detail='Invalid state parameter')
+    
+    # Check expiration
+    expires_at = datetime.fromisoformat(state_doc['expires_at'])
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail='State expired')
+    
+    user_email = state_doc['user_email']
+    
+    # Exchange code for tokens
+    token_response = await amex_service.exchange_code_for_tokens(code)
+    if not token_response:
+        raise HTTPException(status_code=400, detail='Failed to exchange code for tokens')
+    
+    access_token = token_response.get('access_token')
+    refresh_token = token_response.get('refresh_token')
+    expires_in = token_response.get('expires_in', 3600)
+    
+    # Update user with Amex tokens
+    await db.users.update_one(
+        {'email': user_email},
+        {'$set': {
+            'amex_access_token': access_token,
+            'amex_refresh_token': refresh_token,
+            'amex_token_expires_at': (datetime.now(timezone.utc) + timedelta(seconds=expires_in)).isoformat(),
+            'amex_connected_at': datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    # Fetch initial benefits
+    benefits = await amex_service.fetch_card_benefits(access_token)
+    
+    # Store benefits
+    for benefit in benefits:
+        offer_doc = {
+            'user_email': user_email,
+            'amex_offer_id': benefit.get('id'),
+            'title': benefit.get('title'),
+            'description': benefit.get('description'),
+            'offer_type': benefit.get('type'),
+            'value': float(benefit.get('value', 0)),
+            'expiration_date': benefit.get('expiration'),
+            'terms': benefit.get('terms'),
+            'synced_at': datetime.now(timezone.utc).isoformat(),
+            'card_type': 'Amex Platinum'
+        }
+        await db.amex_offers.insert_one(offer_doc)
+    
+    # Delete used state
+    await db.oauth_states.delete_one({'state': state})
+    
+    # Redirect back to frontend dashboard
+    frontend_url = os.environ.get('REACT_APP_BACKEND_URL', '').replace('/api', '')
+    if not frontend_url:
+        frontend_url = 'https://deal-expire-manager.preview.emergentagent.com'
+    
+    return RedirectResponse(url=f"{frontend_url}/dashboard?amex_connected=true")
+
+@api_router.get("/amex/offers")
+async def get_amex_offers(email: str = Depends(get_current_user)):
+    """Get user's Amex offers"""
+    offers = await db.amex_offers.find({'user_email': email}, {'_id': 0}).to_list(1000)
+    return offers
+
+@api_router.post("/amex/sync")
+async def sync_amex_offers(email: str = Depends(get_current_user)):
+    """Manually trigger Amex offer sync"""
+    user = await db.users.find_one({'email': email}, {'_id': 0})
+    
+    if not user or not user.get('amex_access_token'):
+        raise HTTPException(status_code=400, detail='Amex account not connected')
+    
+    access_token = user.get('amex_access_token')
+    token_expires = user.get('amex_token_expires_at')
+    
+    # Refresh token if needed
+    if token_expires:
+        expiry_time = datetime.fromisoformat(token_expires)
+        if datetime.now(timezone.utc) >= expiry_time:
+            refresh_token = user.get('amex_refresh_token')
+            if refresh_token:
+                token_response = await amex_service.refresh_access_token(refresh_token)
+                if token_response:
+                    access_token = token_response.get('access_token')
+                    expires_in = token_response.get('expires_in', 3600)
+                    
+                    await db.users.update_one(
+                        {'email': email},
+                        {'$set': {
+                            'amex_access_token': access_token,
+                            'amex_token_expires_at': (datetime.now(timezone.utc) + timedelta(seconds=expires_in)).isoformat()
+                        }}
+                    )
+    
+    # Fetch benefits
+    benefits = await amex_service.fetch_card_benefits(access_token)
+    
+    # Delete old offers
+    await db.amex_offers.delete_many({'user_email': email})
+    
+    # Store new benefits
+    for benefit in benefits:
+        offer_doc = {
+            'user_email': email,
+            'amex_offer_id': benefit.get('id'),
+            'title': benefit.get('title'),
+            'description': benefit.get('description'),
+            'offer_type': benefit.get('type'),
+            'value': float(benefit.get('value', 0)),
+            'expiration_date': benefit.get('expiration'),
+            'terms': benefit.get('terms'),
+            'synced_at': datetime.now(timezone.utc).isoformat(),
+            'card_type': 'Amex Platinum'
+        }
+        await db.amex_offers.insert_one(offer_doc)
+    
+    return {'message': 'Offers synced successfully', 'count': len(benefits)}
+
+@api_router.get("/amex/status")
+async def get_amex_status(email: str = Depends(get_current_user)):
+    """Check if user has connected Amex account"""
+    user = await db.users.find_one({'email': email}, {'_id': 0})
+    
+    if not user:
+        return {'connected': False}
+    
+    connected = bool(user.get('amex_access_token'))
+    connected_at = user.get('amex_connected_at')
+    
+    return {
+        'connected': connected,
+        'connected_at': connected_at,
+        'card_type': 'Amex Platinum' if connected else None
+    }
+
+@api_router.post("/amex/disconnect")
+async def disconnect_amex(email: str = Depends(get_current_user)):
+    """Disconnect Amex account"""
+    # Remove Amex tokens
+    await db.users.update_one(
+        {'email': email},
+        {'$unset': {
+            'amex_access_token': '',
+            'amex_refresh_token': '',
+            'amex_token_expires_at': '',
+            'amex_connected_at': ''
+        }}
+    )
+    
+    # Delete all Amex offers
+    await db.amex_offers.delete_many({'user_email': email})
+    
+    return {'message': 'Amex account disconnected'}
+
 # Coupon Routes
 @api_router.post("/coupons", response_model=Coupon)
 async def create_coupon(coupon_data: CouponCreate, email: str = Depends(get_current_user)):
