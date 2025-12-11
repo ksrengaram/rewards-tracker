@@ -318,6 +318,79 @@ const Dashboard = ({ user, onLogout }) => {
           </div>
         </div>
 
+        {/* Amex Connection Section */}
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6 mb-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center">
+                <CreditCard className="w-8 h-8 text-white" strokeWidth={1.5} />
+              </div>
+              <div>
+                <h3 className="text-xl font-heading font-bold text-foreground">American Express Benefits</h3>
+                {amexConnected ? (
+                  <p className="text-sm text-muted-foreground">
+                    Connected • {amexOffers.length} benefits synced
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Connect your Amex Platinum to auto-sync card benefits
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              {amexConnected ? (
+                <>
+                  <Button
+                    onClick={handleSyncAmex}
+                    disabled={amexSyncing}
+                    variant="outline"
+                    className="bg-white"
+                    data-testid="sync-amex-button"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-2" strokeWidth={1.5} />
+                    {amexSyncing ? 'Syncing...' : 'Sync Now'}
+                  </Button>
+                  <Button
+                    onClick={handleDisconnectAmex}
+                    variant="outline"
+                    className="bg-white text-red-600 hover:bg-red-50"
+                  >
+                    Disconnect
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  onClick={handleConnectAmex}
+                  className="bg-blue-600 text-white hover:bg-blue-700"
+                  data-testid="connect-amex-button"
+                >
+                  <LinkIcon className="w-4 h-4 mr-2" strokeWidth={1.5} />
+                  Connect Amex
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Amex Offers Grid */}
+        {amexConnected && amexOffers.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-2xl font-heading font-bold tracking-tight mb-4">Amex Platinum Benefits</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {amexOffers.map((offer) => (
+                <AmexOfferCard key={offer.amex_offer_id} offer={offer} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Manual Coupons Section */}
+        <div className="mb-4">
+          <h2 className="text-2xl font-heading font-bold tracking-tight">My Coupon Cards</h2>
+          <p className="text-sm text-muted-foreground">Manually track coupons from all your cards</p>
+        </div>
+
         {/* Controls */}
         <div className="flex flex-col md:flex-row gap-4 mb-8">
           <div className="flex-1 relative">
