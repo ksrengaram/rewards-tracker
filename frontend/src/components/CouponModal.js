@@ -7,6 +7,7 @@ import { Textarea } from './ui/textarea';
 
 const CouponModal = ({ coupon, onClose, onSave }) => {
   const [formData, setFormData] = useState({
+    credit_card_name: '',
     card_name: '',
     category: '',
     usage_limits: '',
