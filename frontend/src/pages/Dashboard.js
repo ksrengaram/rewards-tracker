@@ -371,6 +371,28 @@ const Dashboard = ({ user, onLogout }) => {
               )}
             </div>
           </div>
+          
+          {/* Test Email Reminder Button */}
+          <div className="mt-4 pt-4 border-t border-blue-200">
+            <Button
+              onClick={async () => {
+                try {
+                  const response = await axios.post(`${API}/reminders/send-now`);
+                  toast.success(`Email reminder sent! ${response.data.count} expiring coupons`);
+                } catch (error) {
+                  toast.error('Failed to send reminder');
+                }
+              }}
+              variant="outline"
+              size="sm"
+              className="bg-white"
+            >
+              📧 Send Expiring Coupons Email Now
+            </Button>
+            <p className="text-xs text-muted-foreground mt-2">
+              Sends reminder to admin for coupons expiring within 30 days
+            </p>
+          </div>
         </div>
 
         {/* Amex Offers Grid */}
