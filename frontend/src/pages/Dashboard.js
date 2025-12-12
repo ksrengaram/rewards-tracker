@@ -533,6 +533,7 @@ const Dashboard = ({ user, onLogout }) => {
                 onAddEntry={handleAddEntry}
                 onEditEntry={handleEditEntry}
                 onDeleteEntry={handleDeleteEntry}
+                onToggleUsed={handleToggleUsed}
               />
             ))}
           </div>
