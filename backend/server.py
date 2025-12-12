@@ -94,6 +94,7 @@ class Coupon(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str
     user_email: str
+    credit_card_name: str
     card_name: str
     category: str
     usage_limits: Optional[str] = None
