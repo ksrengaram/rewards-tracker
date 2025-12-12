@@ -157,7 +157,7 @@ class EmailReminderService:
                         Hi Admin,
                     </p>
                     <p style="color: #666666; font-size: 16px; line-height: 1.6;">
-                        You have <strong>{len(urgent) + len(soon)} coupons</strong> expiring within the next 30 days, 
+                        You have <strong>{len(urgent) + len(soon)} rewards</strong> expiring within the next 30 days, 
                         with a total value of <strong style="color: #1A4D2E; font-size: 20px;">${total_value:.2f}</strong>.
                     </p>
                     
