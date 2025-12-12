@@ -69,6 +69,7 @@ class CouponEntryCreate(BaseModel):
     expiry_date: str
     amount: float
     link: Optional[str] = None
+    used: bool = False
 
 class CouponEntry(BaseModel):
     model_config = ConfigDict(extra="ignore")
