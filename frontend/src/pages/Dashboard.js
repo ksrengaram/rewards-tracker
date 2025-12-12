@@ -123,6 +123,13 @@ const Dashboard = ({ user, onLogout }) => {
     return acc;
   }, {});
 
+  const toggleCardExpansion = (cardName) => {
+    setExpandedCards(prev => ({
+      ...prev,
+      [cardName]: !prev[cardName]
+    }));
+  };
+
   const handleAddCoupon = () => {
     setEditingCoupon(null);
     setShowCouponModal(true);
