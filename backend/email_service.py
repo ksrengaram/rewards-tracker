@@ -27,7 +27,7 @@ class EmailService:
         <html>
             <body style="font-family: 'Public Sans', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
                 <div style="background-color: #1A4D2E; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-                    <h1 style="color: white; margin: 0;">Coupon Tracker</h1>
+                    <h1 style="color: white; margin: 0;">Track Rewards</h1>
                 </div>
                 <div style="background-color: #F9F9F7; padding: 40px; border-radius: 0 0 12px 12px;">
                     <h2 style="color: #1A1A1A; margin-top: 0;">Password Reset Request</h2>
