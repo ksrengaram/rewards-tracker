@@ -3,7 +3,7 @@ import { Calendar, DollarSign, Tag, Edit, Trash2, Plus, ChevronDown, ChevronUp }
 import { Button } from './ui/button';
 import { format } from 'date-fns';
 
-const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDeleteEntry }) => {
+const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDeleteEntry, onToggleUsed }) => {
   const [expanded, setExpanded] = useState(false);
   
   // Get the first available link from entries
