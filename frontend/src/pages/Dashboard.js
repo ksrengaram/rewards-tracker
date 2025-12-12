@@ -372,12 +372,12 @@ const Dashboard = ({ user, onLogout }) => {
             <div className="text-xs text-brand-700 mt-1">All rewards</div>
           </div>
           
-          <div className="bg-purple-50 border-2 border-purple-200 rounded-xl p-6">
-            <div className="text-xs uppercase tracking-widest text-purple-700 mb-2">Used in {new Date().getFullYear()}</div>
-            <div className="text-2xl font-heading font-bold tracking-tight text-purple-700">
+          <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+            <div className="text-xs uppercase tracking-widest text-green-700 mb-2">Used in {new Date().getFullYear()}</div>
+            <div className="text-2xl font-heading font-bold tracking-tight text-green-700">
               ${stats.usedValue.toFixed(0)}
             </div>
-            <div className="text-xs text-purple-600 mt-1">{stats.usedCount} redeemed</div>
+            <div className="text-xs text-green-600 mt-1">{stats.usedCount} redeemed</div>
           </div>
         </div>
 
