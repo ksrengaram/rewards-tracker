@@ -175,7 +175,7 @@ class EmailReminderService:
                     
                     <hr style="border: none; border-top: 1px solid #E0E0E0; margin: 30px 0;">
                     <p style="color: #999999; font-size: 12px; text-align: center;">
-                        © 2024 Coupon Tracker. This is an automated reminder email.
+                        © 2024 Track Rewards. This is an automated reminder email.
                     </p>
                 </div>
             </body>
