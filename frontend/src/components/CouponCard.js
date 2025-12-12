@@ -207,12 +207,25 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                 return (
                   <div
                     key={entry.id}
-                    className="bg-white p-4 rounded-lg border border-border/60 hover:shadow-sm transition-all"
+                    className={`p-4 rounded-lg border transition-all ${
+                      entry.used 
+                        ? 'bg-gray-50 border-gray-300 opacity-75' 
+                        : 'bg-white border-border/60 hover:shadow-sm'
+                    }`}
                     data-testid={`coupon-entry-${entry.id}`}
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground mb-1">{entry.description}</p>
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className={`text-sm font-medium ${entry.used ? 'line-through text-gray-500' : 'text-foreground'}`}>
+                            {entry.description}
+                          </p>
+                          {entry.used && (
+                            <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full border border-green-300">
+                              ✓ USED
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-3 text-xs text-muted-foreground">
                           <div className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" strokeWidth={1.5} />
@@ -222,7 +235,12 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                             ({entryStatus.days} {entryStatus.days === 1 ? 'day' : 'days'} {entryStatus.status === 'expired' ? 'ago' : 'left'})
                           </span>
                         </div>
-                        {entry.link && (
+                        {entry.used && entry.used_date && (
+                          <div className="text-xs text-green-600 mt-1">
+                            Redeemed on {format(new Date(entry.used_date), 'MMM dd, yyyy')}
+                          </div>
+                        )}
+                        {entry.link && !entry.used && (
                           <a
                             href={entry.link}
                             target="_blank"
@@ -238,10 +256,14 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-lg font-bold text-foreground">${entry.amount.toFixed(2)}</span>
-                        <div className={`px-2 py-1 rounded-full text-xs font-bold uppercase border ${statusStyles[entryStatus.status]}`}>
-                          {entryStatus.label}
-                        </div>
+                        <span className={`text-lg font-bold ${entry.used ? 'text-gray-400 line-through' : 'text-foreground'}`}>
+                          ${entry.amount.toFixed(2)}
+                        </span>
+                        {!entry.used && (
+                          <div className={`px-2 py-1 rounded-full text-xs font-bold uppercase border ${statusStyles[entryStatus.status]}`}>
+                            {entryStatus.label}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="flex gap-2 mt-3">
