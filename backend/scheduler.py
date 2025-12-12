@@ -86,9 +86,55 @@ async def sync_all_amex_offers():
     except Exception as e:
         logger.error(f"Error in sync_all_amex_offers: {str(e)}")
 
+async def send_expiring_coupons_reminder():
+    """Send email reminders for coupons expiring within 30 days"""
+    logger.info(f"Starting expiring coupons reminder at {datetime.now(timezone.utc)}")
+    
+    try:
+        # Connect to MongoDB
+        mongo_url = os.environ['MONGO_URL']
+        client = AsyncIOMotorClient(mongo_url)
+        db = client[os.environ['DB_NAME']]
+        
+        # Calculate date 30 days from now
+        thirty_days_from_now = datetime.now(timezone.utc) + timedelta(days=30)
+        
+        # Find all coupons expiring in the next 30 days
+        coupons_cursor = db.coupons.find({}, {'_id': 0})
+        all_coupons = await coupons_cursor.to_list(length=1000)
+        
+        expiring_entries = []
+        
+        for coupon in all_coupons:
+            entries = coupon.get('entries', [])
+            for entry in entries:
+                try:
+                    expiry_date = datetime.fromisoformat(entry['expiry_date'])
+                    # Check if expires within next 30 days and hasn't expired yet
+                    if datetime.now(timezone.utc) < expiry_date <= thirty_days_from_now:
+                        expiring_entries.append({
+                            'card_name': coupon.get('card_name'),
+                            'description': entry.get('description'),
+                            'amount': entry.get('amount'),
+                            'expiry_date': entry.get('expiry_date'),
+                            'link': entry.get('link'),
+                            'category': coupon.get('category')
+                        })
+                except Exception as e:
+                    logger.error(f"Error processing entry: {str(e)}")
+        
+        if expiring_entries:
+            logger.info(f"Found {len(expiring_entries)} expiring coupons")
+            email_reminder_service.send_expiring_coupons_reminder(expiring_entries)
+        else:
+            logger.info("No expiring coupons found")
+            
+    except Exception as e:
+        logger.error(f"Error in send_expiring_coupons_reminder: {str(e)}")
+
 def start_scheduler():
     """Start the background scheduler"""
-    # Schedule daily sync at midnight UTC
+    # Schedule daily Amex sync at midnight UTC
     scheduler.add_job(
         sync_all_amex_offers,
         CronTrigger(hour=0, minute=0),
@@ -96,7 +142,15 @@ def start_scheduler():
         replace_existing=True
     )
     
-    # Also run on startup
+    # Schedule daily expiring coupons reminder at 9 AM UTC
+    scheduler.add_job(
+        send_expiring_coupons_reminder,
+        CronTrigger(hour=9, minute=0),
+        id='daily_expiring_reminder',
+        replace_existing=True
+    )
+    
+    # Run Amex sync on startup
     scheduler.add_job(
         sync_all_amex_offers,
         'date',
@@ -104,8 +158,16 @@ def start_scheduler():
         id='startup_amex_sync'
     )
     
+    # Run reminder check on startup (for testing)
+    scheduler.add_job(
+        send_expiring_coupons_reminder,
+        'date',
+        run_date=datetime.now(timezone.utc) + timedelta(seconds=15),
+        id='startup_reminder_check'
+    )
+    
     scheduler.start()
-    logger.info("Scheduler started")
+    logger.info("Scheduler started with Amex sync and email reminders")
 
 def stop_scheduler():
     """Stop the background scheduler"""
