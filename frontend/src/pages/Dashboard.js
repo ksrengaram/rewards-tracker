@@ -323,7 +323,7 @@ const Dashboard = ({ user, onLogout }) => {
 
       <div className="px-6 md:px-12 lg:px-24 py-8">
         {/* Stats Grid - Clickable */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
           <button
             onClick={() => setFilterStatus('all')}
             className={`bg-white border-2 ${filterStatus === 'all' ? 'border-brand-500' : 'border-border/60'} shadow-sm rounded-xl p-6 text-left hover:shadow-md hover:border-brand-500 transition-all cursor-pointer`}
