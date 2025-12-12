@@ -528,7 +528,7 @@ const Dashboard = ({ user, onLogout }) => {
             data-testid="add-coupon-button"
           >
             <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
-            Add Card
+            Add Benefit
           </Button>
         </div>
 
