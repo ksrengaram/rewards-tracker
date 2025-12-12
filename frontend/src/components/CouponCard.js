@@ -131,29 +131,70 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
           </div>
         </div>
 
-        {/* Usage Limits */}
-        {coupon.usage_limits && (
-          <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-            <div className="text-xs uppercase tracking-widest text-muted-foreground mb-1">Usage Limits</div>
-            <div className="text-sm text-foreground">{coupon.usage_limits}</div>
-          </div>
-        )}
-
-        {/* Expand/Collapse Button */}
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors"
-          data-testid={`expand-coupon-${coupon.id}`}
-        >
-          <span className="text-sm font-medium text-foreground">
-            {expanded ? 'Hide' : 'View'} All Entries
-          </span>
-          {expanded ? (
-            <ChevronUp className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
+        
+        {/* Quick Actions Row */}
+        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-gray-200">
+          {firstLink && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                window.open(firstLink, '_blank');
+              }}
+              className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-brand-700 bg-brand-100 hover:bg-brand-200 rounded-lg transition-colors"
+              data-testid={`quick-link-${coupon.id}`}
+            >
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              Open Link
+            </button>
           )}
-        </button>
+          
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpanded(!expanded);
+            }}
+            className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-white rounded-lg transition-colors"
+            data-testid={`expand-coupon-${coupon.id}`}
+          >
+            {expanded ? (
+              <>
+                <ChevronUp className="w-3 h-3" strokeWidth={2} />
+                Hide Details
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-3 h-3" strokeWidth={2} />
+                View Details
+              </>
+            )}
+          </button>
+          
+          <div className="flex-1"></div>
+          
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(coupon);
+            }}
+            className="p-1.5 hover:bg-white rounded-lg transition-colors"
+            title="Edit Card"
+          >
+            <Edit className="w-3.5 h-3.5 text-gray-600" strokeWidth={1.5} />
+          </button>
+          
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(coupon.id);
+            }}
+            className="p-1.5 hover:bg-red-50 rounded-lg transition-colors"
+            title="Delete Card"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-red-600" strokeWidth={1.5} />
+          </button>
+        </div>
       </div>
 
       {/* Expanded Entries */}
