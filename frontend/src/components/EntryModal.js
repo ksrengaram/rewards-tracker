@@ -9,7 +9,8 @@ const EntryModal = ({ coupon, entry, onClose, onSave }) => {
     description: '',
     expiry_date: '',
     amount: '',
-    link: ''
+    link: '',
+    used: false
   });
 
   useEffect(() => {
