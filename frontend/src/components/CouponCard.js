@@ -267,25 +267,54 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                       </div>
                     </div>
                     <div className="flex gap-2 mt-3">
-                      {entry.link && (
+                      <Button
+                        onClick={() => onToggleUsed(coupon.id, entry.id)}
+                        variant="outline"
+                        size="sm"
+                        className={`flex-1 rounded-lg text-xs ${
+                          entry.used 
+                            ? 'bg-gray-100 text-gray-700 hover:bg-gray-200' 
+                            : 'bg-green-50 text-green-700 hover:bg-green-100 border-green-300'
+                        }`}
+                        data-testid={`toggle-used-${entry.id}`}
+                      >
+                        {entry.used ? (
+                          <>
+                            <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Mark Unused
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Mark as Used
+                          </>
+                        )}
+                      </Button>
+                      
+                      {entry.link && !entry.used && (
                         <Button
                           onClick={() => window.open(entry.link, '_blank')}
                           variant="outline"
                           size="sm"
-                          className="flex-1 rounded-lg text-xs bg-brand-500 hover:bg-brand-600 text-white border-brand-500"
+                          className="rounded-lg text-xs bg-brand-500 hover:bg-brand-600 text-white border-brand-500"
                           data-testid={`open-link-${entry.id}`}
                         >
                           <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                           </svg>
-                          Open Link
+                          Open
                         </Button>
                       )}
+                      
                       <Button
                         onClick={() => onEditEntry(coupon, entry)}
                         variant="outline"
                         size="sm"
-                        className={`${entry.link ? '' : 'flex-1'} rounded-lg text-xs`}
+                        className="rounded-lg text-xs"
                         data-testid={`edit-entry-${entry.id}`}
                       >
                         <Edit className="w-3 h-3 mr-1" strokeWidth={1.5} />
@@ -295,7 +324,7 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                         onClick={() => onDeleteEntry(coupon.id, entry.id)}
                         variant="outline"
                         size="sm"
-                        className={`${entry.link ? '' : 'flex-1'} rounded-lg text-xs text-red-600 hover:bg-red-50 hover:text-red-700`}
+                        className="rounded-lg text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
                         data-testid={`delete-entry-${entry.id}`}
                       >
                         <Trash2 className="w-3 h-3 mr-1" strokeWidth={1.5} />
