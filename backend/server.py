@@ -576,6 +576,40 @@ async def delete_coupon_entry(coupon_id: str, entry_id: str, email: str = Depend
     
     return {'message': 'Entry deleted successfully'}
 
+@api_router.patch("/coupons/{coupon_id}/entries/{entry_id}/toggle-used")
+async def toggle_entry_used(coupon_id: str, entry_id: str, email: str = Depends(get_current_user)):
+    """Toggle the used status of a coupon entry"""
+    coupon = await db.coupons.find_one({'id': coupon_id, 'user_email': email}, {'_id': 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail='Coupon not found')
+    
+    # Find the entry
+    entry = next((e for e in coupon.get('entries', []) if e['id'] == entry_id), None)
+    if not entry:
+        raise HTTPException(status_code=404, detail='Entry not found')
+    
+    # Toggle used status
+    new_used_status = not entry.get('used', False)
+    used_date = datetime.now(timezone.utc).isoformat() if new_used_status else None
+    
+    # Update the entry
+    result = await db.coupons.update_one(
+        {'id': coupon_id, 'entries.id': entry_id},
+        {'$set': {
+            'entries.$.used': new_used_status,
+            'entries.$.used_date': used_date
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail='Failed to update entry')
+    
+    # Fetch updated entry
+    updated_coupon = await db.coupons.find_one({'id': coupon_id}, {'_id': 0})
+    updated_entry = next((e for e in updated_coupon['entries'] if e['id'] == entry_id), None)
+    
+    return CouponEntry(**updated_entry)
+
 # Include router
 app.include_router(api_router)
 
