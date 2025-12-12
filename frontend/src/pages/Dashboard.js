@@ -573,44 +573,82 @@ const Dashboard = ({ user, onLogout }) => {
             </Button>
           </div>
         ) : (
-          <div className="space-y-8">
-            {Object.entries(groupedCoupons).map(([creditCardName, cardCoupons]) => (
-              <div key={creditCardName} className="space-y-4">
-                {/* Credit Card Header */}
-                <div className="flex items-center gap-3 pb-3 border-b-2 border-brand-500">
-                  <div className="w-10 h-10 bg-brand-500 rounded-lg flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-heading font-bold tracking-tight text-foreground">
-                      {creditCardName}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {cardCoupons.length} {cardCoupons.length === 1 ? 'benefit' : 'benefits'} • 
-                      ${cardCoupons.reduce((sum, c) => sum + (c.entries?.reduce((s, e) => s + e.amount, 0) || 0), 0).toFixed(0)} total value
-                    </p>
+          <div className="space-y-6">
+            {Object.entries(groupedCoupons).map(([creditCardName, cardCoupons]) => {
+              const isExpanded = expandedCards[creditCardName] !== false;
+              const totalValue = cardCoupons.reduce((sum, c) => sum + (c.entries?.reduce((s, e) => s + e.amount, 0) || 0), 0);
+              const usedValue = cardCoupons.reduce((sum, c) => {
+                const used = c.entries?.filter(e => e.used).reduce((s, e) => s + e.amount, 0) || 0;
+                return sum + used;
+              }, 0);
+              
+              return (
+                <div key={creditCardName} className="bg-white border-2 border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+                  {/* Credit Card Header - Clickable */}
+                  <button
+                    onClick={() => toggleCardExpansion(creditCardName)}
+                    className="w-full flex items-center gap-3 p-6 hover:bg-gray-50 transition-colors"
+                    data-testid={`toggle-card-${creditCardName}`}
+                  >
+                    <div className="w-12 h-12 bg-brand-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 text-left">
+                      <h3 className="text-xl font-heading font-bold tracking-tight text-foreground mb-1">
+                        {creditCardName}
+                      </h3>
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <span>{cardCoupons.length} {cardCoupons.length === 1 ? 'benefit' : 'benefits'}</span>
+                        <span>•</span>
+                        <span className="font-semibold text-foreground">${totalValue.toFixed(0)} total</span>
+                        {usedValue > 0 && (
+                          <>
+                            <span>•</span>
+                            <span className="text-green-600 font-medium">${usedValue.toFixed(0)} used</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <svg 
+                        className={`w-6 h-6 text-gray-600 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </button>
+                  
+                  {/* Benefits Grid - Collapsible */}
+                  <div 
+                    className={`overflow-hidden transition-all duration-300 ${
+                      isExpanded ? 'max-h-[10000px] opacity-100' : 'max-h-0 opacity-0'
+                    }`}
+                  >
+                    <div className="px-6 pb-6 pt-2 border-t border-gray-200">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {cardCoupons.map((coupon) => (
+                          <CouponCard
+                            key={coupon.id}
+                            coupon={coupon}
+                            onEdit={handleEditCoupon}
+                            onDelete={handleDeleteCoupon}
+                            onAddEntry={handleAddEntry}
+                            onEditEntry={handleEditEntry}
+                            onDeleteEntry={handleDeleteEntry}
+                            onToggleUsed={handleToggleUsed}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                
-                {/* Benefits Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {cardCoupons.map((coupon) => (
-                    <CouponCard
-                      key={coupon.id}
-                      coupon={coupon}
-                      onEdit={handleEditCoupon}
-                      onDelete={handleDeleteCoupon}
-                      onAddEntry={handleAddEntry}
-                      onEditEntry={handleEditEntry}
-                      onDeleteEntry={handleDeleteEntry}
-                      onToggleUsed={handleToggleUsed}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
