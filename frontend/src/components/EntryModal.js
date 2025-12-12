@@ -17,7 +17,8 @@ const EntryModal = ({ coupon, entry, onClose, onSave }) => {
       setFormData({
         description: entry.description,
         expiry_date: entry.expiry_date.split('T')[0],
-        amount: entry.amount.toString()
+        amount: entry.amount.toString(),
+        link: entry.link || ''
       });
     }
   }, [entry]);
