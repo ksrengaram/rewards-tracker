@@ -78,6 +78,8 @@ class CouponEntry(BaseModel):
     expiry_date: str
     amount: float
     link: Optional[str] = None
+    used: bool = False
+    used_date: Optional[str] = None
     created_at: str
 
 class CouponCreate(BaseModel):
