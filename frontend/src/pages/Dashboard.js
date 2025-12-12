@@ -544,13 +544,13 @@ const Dashboard = ({ user, onLogout }) => {
                 className="w-64 h-64 object-cover rounded-xl mx-auto opacity-50"
               />
             </div>
-            <p className="text-muted-foreground mb-4">No coupon cards found</p>
+            <p className="text-muted-foreground mb-4">No rewards found</p>
             <Button
               onClick={handleAddCoupon}
               className="bg-brand-500 text-white rounded-full px-8 py-3 font-medium hover:bg-brand-900 transition-all duration-300"
             >
               <Plus className="w-4 h-4 mr-2" strokeWidth={1.5} />
-              Add Your First Card
+              Add Your First Benefit
             </Button>
           </div>
         ) : (
