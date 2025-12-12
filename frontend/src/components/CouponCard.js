@@ -86,34 +86,48 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
       className={`${colorScheme.bg} border-2 ${colorScheme.border} ${colorScheme.hover} shadow-sm ${colorScheme.shadow} transition-all duration-300 rounded-xl overflow-hidden group`}
       data-testid={`coupon-card-${coupon.id}`}
     >
-      {/* Header */}
-      <div className="p-6">
-        <div className="flex items-start justify-between mb-4">
+      {/* Compact Header - Clickable if has link */}
+      <div 
+        className={`p-4 ${firstLink ? 'cursor-pointer hover:bg-white/50' : ''}`}
+        onClick={() => {
+          if (firstLink && !expanded) {
+            window.open(firstLink, '_blank');
+          }
+        }}
+      >
+        <div className="flex items-start justify-between">
           <div className="flex-1">
-            <h3 className="text-lg font-heading font-semibold tracking-tight text-foreground mb-1">
-              {coupon.card_name}
-            </h3>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Tag className="w-3 h-3" strokeWidth={1.5} />
-              <span>{coupon.category}</span>
+            <div className="flex items-center gap-2 mb-1">
+              <h3 className="text-base font-heading font-bold tracking-tight text-foreground">
+                {coupon.card_name}
+              </h3>
+              {firstLink && !expanded && (
+                <svg className="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              )}
+            </div>
+            <div className="flex items-center gap-3 text-xs">
+              <div className="flex items-center gap-1 text-muted-foreground">
+                <Tag className="w-3 h-3" strokeWidth={1.5} />
+                <span>{coupon.category}</span>
+              </div>
+              <div className="text-muted-foreground">•</div>
+              <div className="text-muted-foreground">
+                {coupon.entries?.length || 0} {coupon.entries?.length === 1 ? 'entry' : 'entries'}
+              </div>
             </div>
           </div>
-          {mostUrgent && (
-            <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${statusStyles[mostUrgent.status]}`}>
-              {mostUrgent.label}
-            </div>
-          )}
-        </div>
-
-        {/* Summary */}
-        <div className="flex items-center gap-4 mb-4">
+          
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-muted-foreground" strokeWidth={1.5} />
-            <span className="text-foreground font-bold text-lg">${totalAmount.toFixed(2)}</span>
-            <span className="text-sm text-muted-foreground">total</span>
-          </div>
-          <div className="text-sm text-muted-foreground">
-            {coupon.entries?.length || 0} {coupon.entries?.length === 1 ? 'entry' : 'entries'}
+            <div className="text-right">
+              <div className="text-lg font-bold text-foreground">${totalAmount.toFixed(2)}</div>
+              {mostUrgent && (
+                <div className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${statusStyles[mostUrgent.status]} mt-1`}>
+                  {mostUrgent.label}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
