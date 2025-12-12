@@ -103,6 +103,7 @@ class Coupon(BaseModel):
     created_at: str
 
 class CouponUpdate(BaseModel):
+    credit_card_name: Optional[str] = None
     card_name: Optional[str] = None
     category: Optional[str] = None
     usage_limits: Optional[str] = None
