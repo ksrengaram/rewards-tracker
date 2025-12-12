@@ -66,6 +66,7 @@ const Dashboard = ({ user, onLogout }) => {
     if (searchQuery) {
       filtered = filtered.filter(
         (coupon) =>
+          coupon.credit_card_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
           coupon.card_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           coupon.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
           coupon.entries?.some(entry => 
@@ -99,6 +100,16 @@ const Dashboard = ({ user, onLogout }) => {
 
     setFilteredCoupons(filtered);
   };
+
+  // Group coupons by credit card
+  const groupedCoupons = filteredCoupons.reduce((acc, coupon) => {
+    const cardName = coupon.credit_card_name || 'Uncategorized';
+    if (!acc[cardName]) {
+      acc[cardName] = [];
+    }
+    acc[cardName].push(coupon);
+    return acc;
+  }, {});
 
   const handleAddCoupon = () => {
     setEditingCoupon(null);
