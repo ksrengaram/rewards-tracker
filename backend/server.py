@@ -83,7 +83,7 @@ class CouponEntry(BaseModel):
     created_at: str
 
 class CouponCreate(BaseModel):
-    credit_card_name: str
+    credit_card_name: Optional[str] = None
     card_name: str
     category: str
     usage_limits: Optional[str] = None
