@@ -407,10 +407,10 @@ const Dashboard = ({ user, onLogout }) => {
           </div>
         )}
 
-        {/* Manual Coupons Section */}
+        {/* Manual Rewards Section */}
         <div className="mb-4">
-          <h2 className="text-2xl font-heading font-bold tracking-tight">My Coupon Cards</h2>
-          <p className="text-sm text-muted-foreground">Manually track coupons from all your cards</p>
+          <h2 className="text-2xl font-heading font-bold tracking-tight">My Reward Cards</h2>
+          <p className="text-sm text-muted-foreground">Manually track rewards from all your cards</p>
         </div>
 
         {/* Controls */}
