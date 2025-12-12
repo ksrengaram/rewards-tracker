@@ -43,10 +43,47 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
 
   const totalAmount = coupon.entries?.reduce((sum, entry) => sum + entry.amount, 0) || 0;
   const mostUrgent = getMostUrgentStatus();
+  const firstLink = getFirstLink();
+  
+  // Color scheme based on urgency
+  const colorSchemes = {
+    urgent: {
+      border: 'border-red-300',
+      bg: 'bg-red-50',
+      hover: 'hover:border-red-400',
+      shadow: 'hover:shadow-red-100'
+    },
+    soon: {
+      border: 'border-amber-300',
+      bg: 'bg-amber-50',
+      hover: 'hover:border-amber-400',
+      shadow: 'hover:shadow-amber-100'
+    },
+    safe: {
+      border: 'border-green-300',
+      bg: 'bg-green-50',
+      hover: 'hover:border-green-400',
+      shadow: 'hover:shadow-green-100'
+    },
+    expired: {
+      border: 'border-gray-300',
+      bg: 'bg-gray-50',
+      hover: 'hover:border-gray-400',
+      shadow: 'hover:shadow-gray-100'
+    },
+    default: {
+      border: 'border-border/60',
+      bg: 'bg-white',
+      hover: 'hover:border-border',
+      shadow: 'hover:shadow-md'
+    }
+  };
+  
+  const colorScheme = mostUrgent ? colorSchemes[mostUrgent.status] : colorSchemes.default;
 
   return (
     <div
-      className="bg-white border border-border/60 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden group"
+      className={`${colorScheme.bg} border-2 ${colorScheme.border} ${colorScheme.hover} shadow-sm ${colorScheme.shadow} transition-all duration-300 rounded-xl overflow-hidden group`}
       data-testid={`coupon-card-${coupon.id}`}
     >
       {/* Header */}
