@@ -554,18 +554,43 @@ const Dashboard = ({ user, onLogout }) => {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCoupons.map((coupon) => (
-              <CouponCard
-                key={coupon.id}
-                coupon={coupon}
-                onEdit={handleEditCoupon}
-                onDelete={handleDeleteCoupon}
-                onAddEntry={handleAddEntry}
-                onEditEntry={handleEditEntry}
-                onDeleteEntry={handleDeleteEntry}
-                onToggleUsed={handleToggleUsed}
-              />
+          <div className="space-y-8">
+            {Object.entries(groupedCoupons).map(([creditCardName, cardCoupons]) => (
+              <div key={creditCardName} className="space-y-4">
+                {/* Credit Card Header */}
+                <div className="flex items-center gap-3 pb-3 border-b-2 border-brand-500">
+                  <div className="w-10 h-10 bg-brand-500 rounded-lg flex items-center justify-center">
+                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-heading font-bold tracking-tight text-foreground">
+                      {creditCardName}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {cardCoupons.length} {cardCoupons.length === 1 ? 'benefit' : 'benefits'} • 
+                      ${cardCoupons.reduce((sum, c) => sum + (c.entries?.reduce((s, e) => s + e.amount, 0) || 0), 0).toFixed(0)} total value
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Benefits Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {cardCoupons.map((coupon) => (
+                    <CouponCard
+                      key={coupon.id}
+                      coupon={coupon}
+                      onEdit={handleEditCoupon}
+                      onDelete={handleDeleteCoupon}
+                      onAddEntry={handleAddEntry}
+                      onEditEntry={handleEditEntry}
+                      onDeleteEntry={handleDeleteEntry}
+                      onToggleUsed={handleToggleUsed}
+                    />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}
