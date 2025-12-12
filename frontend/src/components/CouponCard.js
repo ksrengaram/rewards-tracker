@@ -5,6 +5,12 @@ import { format } from 'date-fns';
 
 const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDeleteEntry }) => {
   const [expanded, setExpanded] = useState(false);
+  
+  // Get the first available link from entries
+  const getFirstLink = () => {
+    const entryWithLink = coupon.entries?.find(entry => entry.link);
+    return entryWithLink?.link || null;
+  };
 
   const getExpiryStatus = (expiryDate) => {
     const now = new Date();
