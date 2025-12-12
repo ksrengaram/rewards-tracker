@@ -42,6 +42,8 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
   };
 
   const totalAmount = coupon.entries?.reduce((sum, entry) => sum + entry.amount, 0) || 0;
+  const usedAmount = coupon.entries?.filter(e => e.used).reduce((sum, entry) => sum + entry.amount, 0) || 0;
+  const unusedAmount = totalAmount - usedAmount;
   const mostUrgent = getMostUrgentStatus();
   const firstLink = getFirstLink();
   
