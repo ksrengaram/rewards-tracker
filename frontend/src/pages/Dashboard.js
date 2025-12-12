@@ -130,8 +130,9 @@ const Dashboard = ({ user, onLogout }) => {
     }));
   };
 
-  const handleAddCoupon = () => {
+  const handleAddCoupon = (creditCardName = null) => {
     setEditingCoupon(null);
+    setCurrentCoupon({ credit_card_name: creditCardName });
     setShowCouponModal(true);
   };
 
