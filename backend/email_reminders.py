@@ -165,7 +165,7 @@ class EmailReminderService:
                     {soon_html}
                     
                     <div style="margin-top: 30px; padding: 20px; background-color: #F3F4F6; border-radius: 8px; text-align: center;">
-                        <p style="color: #666666; margin: 0 0 15px 0;">View all your coupons in the dashboard:</p>
+                        <p style="color: #666666; margin: 0 0 15px 0;">View all your rewards in the dashboard:</p>
                         <a href="https://deal-expire-manager.preview.emergentagent.com/dashboard" 
                            style="display: inline-block; background-color: #1A4D2E; color: white; padding: 12px 30px; 
                                   text-decoration: none; border-radius: 50px; font-weight: 600;">
