@@ -34,6 +34,17 @@ const Dashboard = ({ user, onLogout }) => {
     fetchAmexOffers();
   }, []);
 
+  // Auto-expand all cards on load
+  useEffect(() => {
+    if (coupons.length > 0) {
+      const initialExpanded = {};
+      Object.keys(groupedCoupons).forEach(cardName => {
+        initialExpanded[cardName] = true; // Start all expanded
+      });
+      setExpandedCards(initialExpanded);
+    }
+  }, [coupons]);
+
   useEffect(() => {
     filterAndSortCoupons();
   }, [coupons, searchQuery, sortBy, filterStatus]);
