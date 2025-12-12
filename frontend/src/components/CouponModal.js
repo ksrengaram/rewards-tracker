@@ -129,7 +129,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
           {!coupon && (
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-sm text-blue-800">
-                <strong>Note:</strong> After creating the card, you can add multiple entries with different amounts and expiry dates by clicking "Add New Entry".
+                <strong>Tip:</strong> Group all benefits from the same credit card together. For example, all "Amex Platinum" benefits (Travel Credits, Uber Cash, etc.) should have "Amex Platinum" as the credit card name.
               </p>
             </div>
           )}
