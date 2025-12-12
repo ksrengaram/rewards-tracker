@@ -170,6 +170,24 @@ const Dashboard = ({ user, onLogout }) => {
     }
   };
 
+  const handleToggleUsed = async (couponId, entryId) => {
+    try {
+      const response = await axios.patch(`${API}/coupons/${couponId}/entries/${entryId}/toggle-used`);
+      setCoupons(coupons.map((c) => {
+        if (c.id === couponId) {
+          return {
+            ...c,
+            entries: c.entries.map((e) => (e.id === entryId ? response.data : e))
+          };
+        }
+        return c;
+      }));
+      toast.success(response.data.used ? 'Marked as used ✓' : 'Marked as unused');
+    } catch (error) {
+      toast.error('Failed to update status');
+    }
+  };
+
   const handleSaveEntry = async (entryData) => {
     try {
       if (editingEntry) {
