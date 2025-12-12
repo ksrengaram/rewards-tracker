@@ -19,7 +19,8 @@ const EntryModal = ({ coupon, entry, onClose, onSave }) => {
         description: entry.description,
         expiry_date: entry.expiry_date.split('T')[0],
         amount: entry.amount.toString(),
-        link: entry.link || ''
+        link: entry.link || '',
+        used: entry.used || false
       });
     }
   }, [entry]);
