@@ -121,15 +121,30 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <div className="text-right">
               <div className="text-lg font-bold text-foreground">${totalAmount.toFixed(2)}</div>
-              {mostUrgent && (
-                <div className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${statusStyles[mostUrgent.status]} mt-1`}>
-                  {mostUrgent.label}
-                </div>
-              )}
+              <div className="flex items-center gap-2 mt-1">
+                {usedAmount > 0 && (
+                  <div className="text-xs text-purple-600 font-medium">
+                    ${usedAmount.toFixed(0)} used
+                  </div>
+                )}
+                {unusedAmount > 0 && usedAmount > 0 && (
+                  <div className="text-xs text-gray-400">•</div>
+                )}
+                {unusedAmount > 0 && (
+                  <div className="text-xs text-gray-600 font-medium">
+                    ${unusedAmount.toFixed(0)} left
+                  </div>
+                )}
+              </div>
             </div>
+            {mostUrgent && (
+              <div className={`px-2 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${statusStyles[mostUrgent.status]}`}>
+                {mostUrgent.label}
+              </div>
+            )}
           </div>
         </div>
 
