@@ -275,7 +275,7 @@ const Dashboard = ({ user, onLogout }) => {
         <div className="px-6 md:px-12 lg:px-24 py-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-heading font-bold tracking-tight text-foreground">
-              My Coupons
+              My Rewards
             </h1>
             <p className="text-sm text-muted-foreground font-body">Welcome back, {user?.name}</p>
           </div>
