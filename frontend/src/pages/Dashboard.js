@@ -657,8 +657,11 @@ const Dashboard = ({ user, onLogout }) => {
       {/* Modals */}
       {showCouponModal && (
         <CouponModal
-          coupon={editingCoupon}
-          onClose={() => setShowCouponModal(false)}
+          coupon={editingCoupon || currentCoupon}
+          onClose={() => {
+            setShowCouponModal(false);
+            setCurrentCoupon(null);
+          }}
           onSave={handleSaveCoupon}
         />
       )}
