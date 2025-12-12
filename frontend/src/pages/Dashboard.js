@@ -278,12 +278,24 @@ const Dashboard = ({ user, onLogout }) => {
   // Calculate stats from all entries across all coupons
   const allEntries = coupons.flatMap((c) => c.entries || []);
   const amexValue = amexOffers.reduce((sum, o) => sum + o.value, 0);
+  
+  // Calculate used value for current year
+  const currentYear = new Date().getFullYear();
+  const usedEntriesThisYear = allEntries.filter((e) => {
+    if (!e.used || !e.used_date) return false;
+    const usedDate = new Date(e.used_date);
+    return usedDate.getFullYear() === currentYear;
+  });
+  const usedValueThisYear = usedEntriesThisYear.reduce((sum, e) => sum + e.amount, 0);
+  
   const stats = {
     total: allEntries.length + amexOffers.length,
     urgent: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'urgent').length,
     soon: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'soon').length,
     safe: allEntries.filter((e) => getExpiryStatus(e.expiry_date) === 'safe').length,
-    totalValue: allEntries.reduce((sum, e) => sum + e.amount, 0) + amexValue
+    totalValue: allEntries.reduce((sum, e) => sum + e.amount, 0) + amexValue,
+    usedValue: usedValueThisYear,
+    usedCount: usedEntriesThisYear.length
   };
 
   return (
