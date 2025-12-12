@@ -5,6 +5,7 @@ import logging
 import asyncio
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+from email_reminders import email_reminder_service
 
 logger = logging.getLogger(__name__)
 
