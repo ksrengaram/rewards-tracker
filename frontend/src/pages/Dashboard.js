@@ -292,29 +292,54 @@ const Dashboard = ({ user, onLogout }) => {
       </header>
 
       <div className="px-6 md:px-12 lg:px-24 py-8">
-        {/* Stats Grid */}
+        {/* Stats Grid - Clickable */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-          <div className="bg-white border border-border/60 shadow-sm rounded-xl p-6">
+          <button
+            onClick={() => setFilterStatus('all')}
+            className={`bg-white border-2 ${filterStatus === 'all' ? 'border-brand-500' : 'border-border/60'} shadow-sm rounded-xl p-6 text-left hover:shadow-md hover:border-brand-500 transition-all cursor-pointer`}
+            data-testid="filter-all-button"
+          >
             <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Total Entries</div>
             <div className="text-3xl font-heading font-bold tracking-tight">{stats.total}</div>
-          </div>
-          <div className="bg-red-50 border border-red-200 rounded-xl p-6">
+            <div className="text-xs text-muted-foreground mt-1">Click to show all</div>
+          </button>
+          
+          <button
+            onClick={() => setFilterStatus('urgent')}
+            className={`bg-red-50 border-2 ${filterStatus === 'urgent' ? 'border-red-600' : 'border-red-200'} rounded-xl p-6 text-left hover:shadow-md hover:border-red-600 transition-all cursor-pointer`}
+            data-testid="filter-urgent-button"
+          >
             <div className="text-xs uppercase tracking-widest text-red-700 mb-2">Urgent</div>
             <div className="text-3xl font-heading font-bold tracking-tight text-red-700">{stats.urgent}</div>
-          </div>
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+            <div className="text-xs text-red-600 mt-1">≤7 days left</div>
+          </button>
+          
+          <button
+            onClick={() => setFilterStatus('soon')}
+            className={`bg-amber-50 border-2 ${filterStatus === 'soon' ? 'border-amber-600' : 'border-amber-200'} rounded-xl p-6 text-left hover:shadow-md hover:border-amber-600 transition-all cursor-pointer`}
+            data-testid="filter-soon-button"
+          >
             <div className="text-xs uppercase tracking-widest text-amber-700 mb-2">Soon</div>
             <div className="text-3xl font-heading font-bold tracking-tight text-amber-700">{stats.soon}</div>
-          </div>
-          <div className="bg-green-50 border border-green-200 rounded-xl p-6">
+            <div className="text-xs text-amber-600 mt-1">8-30 days left</div>
+          </button>
+          
+          <button
+            onClick={() => setFilterStatus('safe')}
+            className={`bg-green-50 border-2 ${filterStatus === 'safe' ? 'border-green-600' : 'border-green-200'} rounded-xl p-6 text-left hover:shadow-md hover:border-green-600 transition-all cursor-pointer`}
+            data-testid="filter-safe-button"
+          >
             <div className="text-xs uppercase tracking-widest text-green-700 mb-2">Safe</div>
             <div className="text-3xl font-heading font-bold tracking-tight text-green-700">{stats.safe}</div>
-          </div>
+            <div className="text-xs text-green-600 mt-1">>30 days left</div>
+          </button>
+          
           <div className="bg-brand-50 border border-brand-100 rounded-xl p-6">
-            <div className="text-xs uppercase tracking-widest text-brand-900 mb-2">Value</div>
+            <div className="text-xs uppercase tracking-widest text-brand-900 mb-2">Total Value</div>
             <div className="text-2xl font-heading font-bold tracking-tight text-brand-900">
               ${stats.totalValue.toFixed(0)}
             </div>
+            <div className="text-xs text-brand-700 mt-1">All rewards</div>
           </div>
         </div>
 
