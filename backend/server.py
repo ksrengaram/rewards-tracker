@@ -413,6 +413,43 @@ async def disconnect_amex(email: str = Depends(get_current_user)):
     
     return {'message': 'Amex account disconnected'}
 
+# Email Reminder Route
+@api_router.post("/reminders/send-now")
+async def send_reminders_now(email: str = Depends(get_current_user)):
+    """Manually trigger expiring coupons reminder email"""
+    from email_reminders import email_reminder_service
+    
+    # Calculate date 30 days from now
+    thirty_days_from_now = datetime.now(timezone.utc) + timedelta(days=30)
+    
+    # Find all coupons expiring in the next 30 days
+    coupons = await db.coupons.find({}, {'_id': 0}).to_list(1000)
+    
+    expiring_entries = []
+    
+    for coupon in coupons:
+        entries = coupon.get('entries', [])
+        for entry in entries:
+            try:
+                expiry_date = datetime.fromisoformat(entry['expiry_date'])
+                if datetime.now(timezone.utc) < expiry_date <= thirty_days_from_now:
+                    expiring_entries.append({
+                        'card_name': coupon.get('card_name'),
+                        'description': entry.get('description'),
+                        'amount': entry.get('amount'),
+                        'expiry_date': entry.get('expiry_date'),
+                        'link': entry.get('link'),
+                        'category': coupon.get('category')
+                    })
+            except Exception as e:
+                logger.error(f"Error processing entry: {str(e)}")
+    
+    if expiring_entries:
+        email_reminder_service.send_expiring_coupons_reminder(expiring_entries)
+        return {'message': f'Reminder sent for {len(expiring_entries)} expiring coupons', 'count': len(expiring_entries)}
+    else:
+        return {'message': 'No expiring coupons found', 'count': 0}
+
 # Coupon Routes
 @api_router.post("/coupons", response_model=Coupon)
 async def create_coupon(coupon_data: CouponCreate, email: str = Depends(get_current_user)):
