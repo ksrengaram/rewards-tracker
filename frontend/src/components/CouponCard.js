@@ -154,13 +154,13 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
           <div className="mt-3 pt-3 border-t border-gray-200">
             <div className="flex items-center justify-between text-xs mb-1">
               <span className="text-muted-foreground">Progress</span>
-              <span className="font-medium text-purple-700">
+              <span className="font-medium text-green-700">
                 {Math.round((usedAmount / totalAmount) * 100)}% redeemed
               </span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-purple-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-500"
                 style={{ width: `${(usedAmount / totalAmount) * 100}%` }}
               ></div>
             </div>
