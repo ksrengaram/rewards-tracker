@@ -79,7 +79,7 @@ const ResetPasswordPage = () => {
               <CreditCard className="w-6 h-6 text-white" strokeWidth={1.5} />
             </div>
             <h1 className="text-3xl font-heading font-bold tracking-tight text-foreground">
-              Coupon Tracker
+              Track Rewards
             </h1>
           </div>
 
