@@ -303,31 +303,6 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
         </div>
       )}
 
-      {/* Card Actions */}
-      <div className="p-6 pt-0">
-        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <Button
-            onClick={() => onEdit(coupon)}
-            variant="outline"
-            size="sm"
-            className="flex-1 rounded-lg"
-            data-testid={`edit-coupon-${coupon.id}`}
-          >
-            <Edit className="w-4 h-4 mr-2" strokeWidth={1.5} />
-            Edit Card
-          </Button>
-          <Button
-            onClick={() => onDelete(coupon.id)}
-            variant="outline"
-            size="sm"
-            className="flex-1 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700"
-            data-testid={`delete-coupon-${coupon.id}`}
-          >
-            <Trash2 className="w-4 h-4 mr-2" strokeWidth={1.5} />
-            Delete Card
-          </Button>
-        </div>
-      </div>
     </div>
   );
 };
