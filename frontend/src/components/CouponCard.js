@@ -124,6 +124,20 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                             ({entryStatus.days} {entryStatus.days === 1 ? 'day' : 'days'} {entryStatus.status === 'expired' ? 'ago' : 'left'})
                           </span>
                         </div>
+                        {entry.link && (
+                          <a
+                            href={entry.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 mt-2 text-xs text-brand-500 hover:text-brand-900 hover:underline"
+                            data-testid={`entry-link-${entry.id}`}
+                          >
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            Open Link
+                          </a>
+                        )}
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-lg font-bold text-foreground">${entry.amount.toFixed(2)}</span>
@@ -133,6 +147,20 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                       </div>
                     </div>
                     <div className="flex gap-2 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                      {entry.link && (
+                        <Button
+                          onClick={() => window.open(entry.link, '_blank')}
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 rounded-lg text-xs bg-brand-50 hover:bg-brand-100 text-brand-700 border-brand-200"
+                          data-testid={`open-link-${entry.id}`}
+                        >
+                          <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                          Open
+                        </Button>
+                      )}
                       <Button
                         onClick={() => onEditEntry(coupon, entry)}
                         variant="outline"
