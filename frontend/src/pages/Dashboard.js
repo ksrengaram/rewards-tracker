@@ -26,6 +26,7 @@ const Dashboard = ({ user, onLogout }) => {
   const [amexOffers, setAmexOffers] = useState([]);
   const [amexConnected, setAmexConnected] = useState(false);
   const [amexSyncing, setAmexSyncing] = useState(false);
+  const [expandedCards, setExpandedCards] = useState({});
 
   useEffect(() => {
     fetchCoupons();
