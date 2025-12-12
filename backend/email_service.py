@@ -33,7 +33,7 @@ class EmailService:
                     <h2 style="color: #1A1A1A; margin-top: 0;">Password Reset Request</h2>
                     <p style="color: #666666; line-height: 1.6;">Hi {user_name},</p>
                     <p style="color: #666666; line-height: 1.6;">
-                        We received a request to reset your password for your Coupon Tracker account. 
+                        We received a request to reset your password for your Track Rewards account. 
                         Click the button below to create a new password:
                     </p>
                     <div style="text-align: center; margin: 30px 0;">
