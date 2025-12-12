@@ -69,6 +69,21 @@ const EntryModal = ({ coupon, entry, onClose, onSave }) => {
             />
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="link" className="text-xs uppercase tracking-widest text-muted-foreground">
+              Link (Optional)
+            </Label>
+            <Input
+              id="link"
+              type="url"
+              value={formData.link}
+              onChange={(e) => setFormData({ ...formData, link: e.target.value })}
+              className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
+              placeholder="https://example.com/redeem"
+              data-testid="entry-link-input"
+            />
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label htmlFor="expiry_date" className="text-xs uppercase tracking-widest text-muted-foreground">
