@@ -244,26 +244,26 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                         </div>
                       </div>
                     </div>
-                    <div className="flex gap-2 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex gap-2 mt-3">
                       {entry.link && (
                         <Button
                           onClick={() => window.open(entry.link, '_blank')}
                           variant="outline"
                           size="sm"
-                          className="flex-1 rounded-lg text-xs bg-brand-50 hover:bg-brand-100 text-brand-700 border-brand-200"
+                          className="flex-1 rounded-lg text-xs bg-brand-500 hover:bg-brand-600 text-white border-brand-500"
                           data-testid={`open-link-${entry.id}`}
                         >
                           <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                           </svg>
-                          Open
+                          Open Link
                         </Button>
                       )}
                       <Button
                         onClick={() => onEditEntry(coupon, entry)}
                         variant="outline"
                         size="sm"
-                        className="flex-1 rounded-lg text-xs"
+                        className={`${entry.link ? '' : 'flex-1'} rounded-lg text-xs`}
                         data-testid={`edit-entry-${entry.id}`}
                       >
                         <Edit className="w-3 h-3 mr-1" strokeWidth={1.5} />
@@ -273,7 +273,7 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
                         onClick={() => onDeleteEntry(coupon.id, entry.id)}
                         variant="outline"
                         size="sm"
-                        className="flex-1 rounded-lg text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                        className={`${entry.link ? '' : 'flex-1'} rounded-lg text-xs text-red-600 hover:bg-red-50 hover:text-red-700`}
                         data-testid={`delete-entry-${entry.id}`}
                       >
                         <Trash2 className="w-3 h-3 mr-1" strokeWidth={1.5} />
