@@ -50,10 +50,26 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="px-8 py-6 space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="credit_card_name" className="text-xs uppercase tracking-widest text-muted-foreground">
+              Credit Card *
+            </Label>
+            <Input
+              id="credit_card_name"
+              value={formData.credit_card_name}
+              onChange={(e) => setFormData({ ...formData, credit_card_name: e.target.value })}
+              required
+              className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
+              placeholder="e.g., Amex Platinum, Chase Sapphire Reserve"
+              data-testid="modal-credit-card-name-input"
+            />
+            <p className="text-xs text-muted-foreground">Group rewards under the same credit card</p>
+          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label htmlFor="card_name" className="text-xs uppercase tracking-widest text-muted-foreground">
-                Card Name *
+                Benefit Name *
               </Label>
               <Input
                 id="card_name"
@@ -61,7 +77,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
                 onChange={(e) => setFormData({ ...formData, card_name: e.target.value })}
                 required
                 className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
-                placeholder="e.g., Chase Sapphire Reserve"
+                placeholder="e.g., Travel Credits, Dining Rewards"
                 data-testid="modal-card-name-input"
               />
             </div>
@@ -76,7 +92,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 required
                 className="bg-transparent border-b border-input rounded-none px-0 focus-visible:ring-0 focus-visible:border-brand-500"
-                placeholder="e.g., Travel, Cashback"
+                placeholder="e.g., Travel, Cashback, Dining"
                 data-testid="modal-category-input"
               />
             </div>
