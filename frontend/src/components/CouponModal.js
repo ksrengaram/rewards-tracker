@@ -150,7 +150,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
               className="flex-1 bg-brand-500 text-white rounded-full hover:bg-brand-900 transition-all duration-300 active:scale-95"
               data-testid="modal-save-button"
             >
-              {coupon ? 'Update Card' : 'Create Card'}
+              {coupon ? 'Update Benefit' : 'Create Benefit'}
             </Button>
           </div>
         </form>
