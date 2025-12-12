@@ -8,7 +8,8 @@ const EntryModal = ({ coupon, entry, onClose, onSave }) => {
   const [formData, setFormData] = useState({
     description: '',
     expiry_date: '',
-    amount: ''
+    amount: '',
+    link: ''
   });
 
   useEffect(() => {
