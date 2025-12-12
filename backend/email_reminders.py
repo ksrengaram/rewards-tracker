@@ -148,7 +148,7 @@ class EmailReminderService:
         <html>
             <body style="font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #F9F9F7;">
                 <div style="background-color: #1A4D2E; padding: 30px; text-align: center; border-radius: 12px 12px 0 0;">
-                    <h1 style="color: white; margin: 0;">💳 Coupon Expiry Reminder</h1>
+                    <h1 style="color: white; margin: 0;">💳 Rewards Expiry Reminder</h1>
                     <p style="color: #E6EFE9; margin: 10px 0 0 0;">Don't let these benefits go to waste!</p>
                 </div>
                 
