@@ -126,7 +126,7 @@ const CouponCard = ({ coupon, onEdit, onDelete, onAddEntry, onEditEntry, onDelet
               <div className="text-lg font-bold text-foreground">${totalAmount.toFixed(2)}</div>
               <div className="flex items-center gap-2 mt-1">
                 {usedAmount > 0 && (
-                  <div className="text-xs text-purple-600 font-medium">
+                  <div className="text-xs text-green-600 font-medium">
                     ${usedAmount.toFixed(0)} used
                   </div>
                 )}
