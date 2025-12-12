@@ -66,7 +66,7 @@ const AuthPage = ({ onLogin }) => {
             </h2>
             <p className="text-muted-foreground font-body">
               {isLogin
-                ? 'Sign in to manage your credit card coupons'
+                ? 'Sign in to manage your credit card rewards'
                 : 'Start tracking your credit card offers today'}
             </p>
           </div>
