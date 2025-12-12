@@ -17,6 +17,7 @@ const CouponModal = ({ coupon, onClose, onSave }) => {
   useEffect(() => {
     if (coupon) {
       setFormData({
+        credit_card_name: coupon.credit_card_name || '',
         card_name: coupon.card_name,
         category: coupon.category,
         usage_limits: coupon.usage_limits || '',
